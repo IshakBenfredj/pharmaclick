@@ -7,11 +7,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/ui/ProductCard";
 import {
-  MOCK_PRODUCTS,
-  MOCK_CATEGORIES,
-  MOCK_BRANDS,
-} from "@/lib/data/mockData";
-import {
   Search,
   SlidersHorizontal,
   ChevronLeft,
@@ -43,17 +38,26 @@ function SearchContent() {
 
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categories, setCategories] = useState<any[]>(MOCK_CATEGORIES);
-  const [brands, setBrands] = useState<any[]>(MOCK_BRANDS);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<any[]>([]);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  // جلب التصنيفات الحية
+  // جلب التصنيفات والماركات الحية
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
       .then((data) => {
-        if (data && Array.isArray(data.categories) && data.categories.length > 0) {
+        if (data && Array.isArray(data.categories)) {
           setCategories(data.categories);
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/brands")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && Array.isArray(data.brands)) {
+          setBrands(data.brands);
         }
       })
       .catch(() => {});
@@ -84,11 +88,11 @@ function SearchContent() {
         if (data && Array.isArray(data.products)) {
           setProducts(data.products);
         } else {
-          fallbackLocalFilter();
+          setProducts([]);
         }
       } catch (err) {
         console.error("Error fetching live search products:", err);
-        fallbackLocalFilter();
+        setProducts([]);
       } finally {
         setLoading(false);
       }
@@ -98,45 +102,6 @@ function SearchContent() {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query, selectedCategory, selectedBrand, onlyInStock, maxPrice, sortBy]);
-
-  // احتياطي فلترة محلية فوري عند انقطاع الاتصال
-  const fallbackLocalFilter = () => {
-    const q = query.trim().toLowerCase();
-    const filtered = MOCK_PRODUCTS.filter((p) => {
-      if (q) {
-        const localizedName = getLocalized(p, "name").toLowerCase();
-        const matchesName =
-          (p.name && p.name.toLowerCase().includes(q)) ||
-          localizedName.includes(q);
-        const matchesBrand = p.brand && p.brand.toLowerCase().includes(q);
-        const matchesCategory = p.category && p.category.toLowerCase().includes(q);
-        const matchesTags = p.tags && p.tags.some((t) => t.toLowerCase().includes(q));
-        if (!matchesName && !matchesBrand && !matchesCategory && !matchesTags) {
-          return false;
-        }
-      }
-      if (selectedCategory !== "all" && p.categorySlug !== selectedCategory) {
-        return false;
-      }
-      if (selectedBrand !== "all" && p.brandId !== selectedBrand) {
-        return false;
-      }
-      if (onlyInStock && !p.inStock) {
-        return false;
-      }
-      if (maxPrice < 10000 && p.price > maxPrice) {
-        return false;
-      }
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === "price_asc") return a.price - b.price;
-      if (sortBy === "price_desc") return b.price - a.price;
-      if (sortBy === "discount") return (b.discountPercentage || 0) - (a.discountPercentage || 0);
-      return (b.rating || 0) - (a.rating || 0);
-    });
-
-    setProducts(filtered);
-  };
 
   const resetFilters = () => {
     setQuery("");

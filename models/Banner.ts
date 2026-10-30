@@ -70,9 +70,9 @@ export interface IBanner extends Document {
   /** ترتيب عرض اللافتة في السلايدر المنزلق */
   sortOrder: number;
   /** تاريخ بداية سريان الحملة الإعلانية (اختياري) */
-  startDate?: Date;
+  startDate?: Date | null;
   /** تاريخ نهاية الحملة الإعلانية (اختياري) */
-  endDate?: Date;
+  endDate?: Date | null;
   /** حالة تفعيل اللافتة للظهور للعملاء */
   isActive: boolean;
   createdAt: Date;

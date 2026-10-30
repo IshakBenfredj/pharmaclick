@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Product, Category, Brand } from '@/models';
-import { MOCK_PRODUCTS } from '@/lib/data/mockData';
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,74 +13,80 @@ export async function GET(req: NextRequest) {
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
 
-      // Seed if empty
-      const count = await Product.countDocuments();
-      if (count === 0) {
-        for (const p of MOCK_PRODUCTS) {
-          await Product.create({
-            name: p.name,
-            slug: p.slug,
-            category: new mongoose.Types.ObjectId(), // placeholder
-            price: p.price,
-            originalPrice: p.originalPrice,
-            discountPercentage: p.discountPercentage || 0,
-            stockQuantity: p.stockQuantity,
-            inStock: p.inStock,
-            images: p.images,
-            shortDescription: p.sizeOrVolume,
-            description: p.description || p.name,
-            usageInstructions: 'للاستخدام الخارجي فقط. يرجى اتباع التعليمات المدونة على العبوة.',
-            isOnlineVisible: true,
-          });
-        }
-      }
-
       const query: Record<string, any> = {};
       if (search) {
         query.$or = [
           { name: { $regex: search, $options: 'i' } },
+          { nameAr: { $regex: search, $options: 'i' } },
+          { nameFr: { $regex: search, $options: 'i' } },
+          { nameEn: { $regex: search, $options: 'i' } },
           { slug: { $regex: search, $options: 'i' } },
         ];
+      }
+
+      if (categorySlug && categorySlug !== 'all') {
+        const catDoc = await Category.findOne({
+          $or: [
+            { slug: categorySlug },
+            ...(mongoose.Types.ObjectId.isValid(categorySlug) ? [{ _id: categorySlug }] : []),
+          ],
+        }).lean();
+
+        if (catDoc) {
+          query.$and = query.$and || [];
+          query.$and.push({
+            $or: [{ category: catDoc._id }, { subCategory: catDoc._id }],
+          });
+        }
       }
 
       if (stockStatus === 'in_stock') query.stockQuantity = { $gte: 10 };
       if (stockStatus === 'low_stock') query.stockQuantity = { $gt: 0, $lt: 10 };
       if (stockStatus === 'out_of_stock') query.stockQuantity = { $lte: 0 };
 
-      const products = await Product.find(query).sort({ createdAt: -1 }).lean();
+      const products = await Product.find(query)
+        .populate('category', 'nameAr nameFr nameEn slug')
+        .populate('subCategory', 'nameAr nameFr nameEn slug')
+        .populate('brand', 'name slug logoUrl')
+        .sort({ createdAt: -1 })
+        .lean();
 
       return NextResponse.json({
         success: true,
-        products: products.map((p) => ({
+        products: products.map((p: any) => ({
           _id: p._id.toString(),
           name: p.name,
-          nameAr: (p as any).nameAr || p.name,
-          nameFr: (p as any).nameFr || '',
-          nameEn: (p as any).nameEn || '',
+          nameAr: p.nameAr || p.name,
+          nameFr: p.nameFr || '',
+          nameEn: p.nameEn || '',
           slug: p.slug,
-          brand: p.brand,
-          category: typeof p.category === 'string' ? p.category : 'العناية بالبشرة',
-          categorySlug: 'skincare',
+          brand: p.brand?.name || (typeof p.brand === 'string' ? p.brand : 'PharmaClick'),
+          brandId: p.brand?._id?.toString() || p.brand?.slug || '',
+          category:
+            p.category?.nameAr ||
+            (typeof p.category === 'string' ? p.category : 'غير مصنف'),
+          categorySlug: p.category?.slug || '',
+          subCategory: p.subCategory?.nameAr || '',
+          subCategorySlug: p.subCategory?.slug || '',
           price: p.price,
           originalPrice: p.originalPrice,
           discountPercentage: p.discountPercentage,
           stockQuantity: p.stockQuantity,
           inStock: p.inStock,
           images: p.images || [],
-          sizeOrVolume: (p as any).shortDescription || (p as any).summary || '',
-          descriptionFr: (p as any).descriptionFr || '',
-          descriptionEn: (p as any).descriptionEn || '',
+          sizeOrVolume: p.sizeOrVolume || '',
+          descriptionFr: p.descriptionFr || '',
+          descriptionEn: p.descriptionEn || '',
         })),
       });
     }
   } catch (err) {
-    console.warn('MongoDB products query error, falling back to mock catalog:', err);
+    console.warn('MongoDB products query error:', err);
   }
 
-  // Fallback to MOCK_PRODUCTS
   return NextResponse.json({
     success: true,
-    products: MOCK_PRODUCTS,
+    products: [],
   });
 }
 
@@ -95,6 +100,7 @@ export async function POST(req: NextRequest) {
       slug,
       brand,
       category,
+      subCategory,
       price,
       originalPrice,
       stockQuantity,
@@ -114,11 +120,20 @@ export async function POST(req: NextRequest) {
       healthWarningsFr,
       healthWarningsEn,
       inStock = true,
+      isFeatured = false,
+      tags = [],
     } = body;
 
     if (!name || !price) {
       return NextResponse.json(
         { success: false, message: 'اسم المستحضر والسعر مطلوبان' },
+        { status: 400 }
+      );
+    }
+
+    if (!imageUrl || !imageUrl.trim()) {
+      return NextResponse.json(
+        { success: false, message: 'صورة المستحضر مطلوبة' },
         { status: 400 }
       );
     }
@@ -129,7 +144,8 @@ export async function POST(req: NextRequest) {
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-');
+        .replace(/\s+/g, '-') ||
+      `prod-${Date.now()}`;
 
     const discountPercentage =
       originalPrice && originalPrice > price
@@ -139,21 +155,73 @@ export async function POST(req: NextRequest) {
     const resolvedUsage = (usageInstructions || usageGuidelines || '').trim();
     const resolvedWarnings = (healthWarnings || '').trim();
 
-    const productPayload = {
+    let resolvedCategoryId = new mongoose.Types.ObjectId();
+    let resolvedSubCategoryId: mongoose.Types.ObjectId | undefined = undefined;
+    let resolvedBrandId: mongoose.Types.ObjectId | undefined = undefined;
+
+    if (process.env.MONGODB_URI) {
+      await connectToDatabase();
+
+      if (category) {
+        const catDoc = await Category.findOne({
+          $or: [
+            ...(mongoose.Types.ObjectId.isValid(category) ? [{ _id: category }] : []),
+            { slug: category },
+            { nameAr: category },
+          ],
+        }).lean();
+        if (catDoc) {
+          resolvedCategoryId = catDoc._id as mongoose.Types.ObjectId;
+        }
+      }
+
+      if (subCategory) {
+        const subCatDoc = await Category.findOne({
+          $or: [
+            ...(mongoose.Types.ObjectId.isValid(subCategory) ? [{ _id: subCategory }] : []),
+            { slug: subCategory },
+            { nameAr: subCategory },
+          ],
+        }).lean();
+        if (subCatDoc) {
+          resolvedSubCategoryId = subCatDoc._id as mongoose.Types.ObjectId;
+        }
+      }
+
+      if (brand) {
+        const brandDoc = await Brand.findOne({
+          $or: [
+            ...(mongoose.Types.ObjectId.isValid(brand) ? [{ _id: brand }] : []),
+            { slug: brand },
+            { name: brand },
+          ],
+        }).lean();
+        if (brandDoc) {
+          resolvedBrandId = brandDoc._id as mongoose.Types.ObjectId;
+        }
+      }
+    }
+
+    const productPayload: Record<string, any> = {
       name: name.trim(),
       nameAr: name.trim(),
       nameFr: nameFr?.trim() || '',
       nameEn: nameEn?.trim() || '',
       slug: cleanSlug,
-      category: new mongoose.Types.ObjectId(),
+      category: resolvedCategoryId,
+      ...(resolvedSubCategoryId ? { subCategory: resolvedSubCategoryId } : {}),
+      ...(resolvedBrandId ? { brand: resolvedBrandId } : {}),
       price: Number(price),
       originalPrice: originalPrice ? Number(originalPrice) : undefined,
       discountPercentage,
       stockQuantity: Number(stockQuantity) || 0,
       inStock: Boolean(inStock),
-      images: [{ url: imageUrl || '/products/hyalu-b5.png', alt: name, isPrimary: true }],
-      shortDescription: summary || sizeOrVolume || '',
-      shortDescriptionAr: summary || sizeOrVolume || '',
+      isFeatured: Boolean(isFeatured),
+      tags: Array.isArray(tags) ? tags : [],
+      images: [{ url: imageUrl.trim(), alt: name, isPrimary: true }],
+      sizeOrVolume: sizeOrVolume?.trim() || '',
+      shortDescription: (summary || sizeOrVolume || '').trim(),
+      shortDescriptionAr: (summary || sizeOrVolume || '').trim(),
       shortDescriptionFr: shortDescriptionFr?.trim() || '',
       shortDescriptionEn: shortDescriptionEn?.trim() || '',
       description: description || name,
@@ -180,6 +248,10 @@ export async function POST(req: NextRequest) {
         });
       } catch (dbErr: any) {
         console.warn('MongoDB product create error:', dbErr);
+        return NextResponse.json(
+          { success: false, message: dbErr.message || 'خطأ أثناء حفظ المستحضر' },
+          { status: 500 }
+        );
       }
     }
 

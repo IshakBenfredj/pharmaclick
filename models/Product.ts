@@ -116,6 +116,8 @@ export interface IProduct extends Document {
   inStock: boolean;
   /** إجمالي الكمية المتوفرة بالمخزون */
   stockQuantity: number;
+  /** السعة أو الحجم أو العبوة (مثال: 50 مل، طقم متكامل، 60 كبسولة) */
+  sizeOrVolume?: string;
   /** خيارات الأحجام أو التراكيز المتوفرة */
   variants: IProductVariant[];
   /** إرشادات وتوجيهات الاستخدام الآمن بالعربية */
@@ -284,6 +286,11 @@ const ProductSchema = new Schema<IProduct>(
       type: Number,
       default: 10,
       min: [0, 'كمية المخزون لا يمكن أن تكون سالبة'],
+    },
+    sizeOrVolume: {
+      type: String,
+      trim: true,
+      default: '',
     },
     variants: {
       type: [ProductVariantSchema],

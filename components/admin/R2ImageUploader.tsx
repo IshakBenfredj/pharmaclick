@@ -36,6 +36,12 @@ export function R2ImageUploader({
     text: string;
   } | null>(null);
 
+  // Sync internal state when external currentImageUrl changes
+  React.useEffect(() => {
+    setPreviewUrl(currentImageUrl || '');
+    setManualUrl(currentImageUrl || '');
+  }, [currentImageUrl]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

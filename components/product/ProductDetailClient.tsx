@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { MockProduct, MOCK_CATEGORIES } from "@/lib/data/mockData";
+import { MockProduct } from "@/lib/data/mockData";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -43,13 +43,14 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
   const productName = getLocalized(product, "name") || product.name;
   const productDescription =
     getLocalized(product, "description") || product.description;
+  const productShortDescription =
+    getLocalized(product, "shortDescription") || product.shortDescription;
   const productUsage =
     getLocalized(product, "usageInstructions") || product.usageInstructions;
   const productWarnings =
     getLocalized(product, "healthWarnings") || product.healthWarnings;
 
-  const categoryObj = MOCK_CATEGORIES.find((c) => c.slug === product.categorySlug);
-  const categoryName = (categoryObj ? getLocalized(categoryObj, "name") : null) || product.category;
+  const categoryName = product.category;
 
   const selectedVariant = product.variants?.[selectedVariantIndex];
   const finalPrice = product.price + (selectedVariant?.priceDelta || 0);
@@ -221,7 +222,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
 
             {/* نبذة سريعة */}
             <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-6 font-normal">
-              {productDescription}
+              {productShortDescription || productDescription}
             </p>
 
             {/* السعر والتخفيض */}
@@ -432,31 +433,44 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           )}
 
           {activeTab === "details" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl flex justify-between">
-                <span className="text-slate-400">{t("brandLabel")}</span>
-                <span className="font-bold text-slate-800">
-                  {product.brand}
-                </span>
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
+                  <span className="text-slate-400 font-medium">{t("brandLabel")}</span>
+                  <span className="font-extrabold text-slate-800">
+                    {product.brand}
+                  </span>
+                </div>
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
+                  <span className="text-slate-400 font-medium">{t("categoryLabel")}</span>
+                  <span className="font-extrabold text-slate-800">
+                    {categoryName}
+                  </span>
+                </div>
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
+                  <span className="text-slate-400 font-medium">{t("volumeLabel")}</span>
+                  <span className="font-extrabold text-slate-800">
+                    {product.sizeOrVolume || "—"}
+                  </span>
+                </div>
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
+                  <span className="text-slate-400 font-medium">{t("stockStatus")}</span>
+                  <span className="font-extrabold text-brand-green">
+                    {t("inStockImmediate")} ({product.stockQuantity} {t("units")})
+                  </span>
+                </div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl flex justify-between">
-                <span className="text-slate-400">{t("categoryLabel")}</span>
-                <span className="font-bold text-slate-800">
-                  {categoryName}
-                </span>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-xl flex justify-between">
-                <span className="text-slate-400">{t("volumeLabel")}</span>
-                <span className="font-bold text-slate-800">
-                  {product.sizeOrVolume}
-                </span>
-              </div>
-              <div className="p-3 bg-slate-50 rounded-xl flex justify-between">
-                <span className="text-slate-400">{t("stockStatus")}</span>
-                <span className="font-bold text-brand-green">
-                  {t("inStockImmediate")} ({product.stockQuantity} {t("units")})
-                </span>
-              </div>
+
+              {productDescription && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 border border-slate-100 space-y-2">
+                  <h4 className="text-xs font-bold text-slate-800">
+                    {direction === "rtl" ? "تفاصيل التركيبة والمواصفات السريرية:" : "Composition & Specifications:"}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal whitespace-pre-line">
+                    {productDescription}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

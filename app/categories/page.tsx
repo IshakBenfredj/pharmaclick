@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { MOCK_CATEGORIES } from "@/lib/data/mockData";
+import { MockCategory } from "@/lib/data/mockData";
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +16,7 @@ import {
   Baby,
   Activity,
   Layers,
+  Loader2,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -41,6 +42,20 @@ const getCategoryIcon = (iconName: string) => {
 export default function CategoriesPage() {
   const { t, getLocalized, direction, language } = useLanguage();
   const ChevronIcon = direction === "rtl" ? ChevronLeft : ChevronRight;
+  const [categories, setCategories] = useState<MockCategory[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.categories)) {
+          setCategories(data.categories);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
@@ -75,96 +90,119 @@ export default function CategoriesPage() {
         </div>
 
         {/* شبكة الأقسام والتصنيفات الشجرية */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {MOCK_CATEGORIES.map((cat) => {
-            const catName = getLocalized(cat, "name");
-            const catDesc = getLocalized(cat, "description");
-            const secondaryName = language === "ar" ? cat.nameFr : cat.nameAr;
+        {isLoading ? (
+          <div className="bg-white rounded-3xl p-16 text-center border border-slate-100 space-y-3">
+            <Loader2 className="w-8 h-8 text-brand-teal animate-spin mx-auto" />
+            <p className="text-xs font-bold text-slate-500">
+              جاري تحميل الأقسام والتصنيفات...
+            </p>
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="bg-white rounded-3xl p-16 text-center border border-slate-100 space-y-3">
+            <Layers className="w-12 h-12 text-slate-300 mx-auto" />
+            <h3 className="font-extrabold text-base text-slate-700">
+              لا توجد أقسام مضافة حالياً
+            </h3>
+            <p className="text-xs text-slate-400">
+              سيتم عرض الأقسام والتصنيفات فور إضافتها من لوحة التحكم.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {categories.map((cat) => {
+              const catName = getLocalized(cat, "name") || cat.nameAr;
+              const catDesc = getLocalized(cat, "description") || cat.descriptionAr;
+              const secondaryName = language === "ar" ? cat.nameFr : cat.nameAr;
 
-            return (
-              <div
-                key={cat._id}
-                className="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl hover:border-brand-teal/40 transition-all duration-300 overflow-hidden flex flex-col justify-between group text-start"
-              >
-                <div>
-                  {/* صورة القسم */}
-                  <div className="relative aspect-video overflow-hidden bg-slate-100">
-                    <img
-                      src={cat.image}
-                      alt={catName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
+              return (
+                <div
+                  key={cat._id}
+                  className="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl hover:border-brand-teal/40 transition-all duration-300 overflow-hidden flex flex-col justify-between group text-start"
+                >
+                  <div>
+                    {/* صورة القسم */}
+                    <div className="relative aspect-video overflow-hidden bg-slate-100 flex items-center justify-center">
+                      {cat.image ? (
+                        <img
+                          src={cat.image}
+                          alt={catName}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <Layers className="w-12 h-12 text-slate-300" />
+                      )}
+                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
 
-                    {/* شارة عدد المنتجات */}
-                    <span className="absolute bottom-3 inset-e-3 bg-white/90 backdrop-blur-md text-brand-deep text-xs font-bold px-3 py-1 rounded-full shadow-xs">
-                      {cat.productCount} {t("certifiedProductsCount")}
-                    </span>
-                  </div>
-
-                  {/* المحتوى والتفاصيل */}
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                        {getCategoryIcon(cat.icon)}
-                      </div>
-                      <div>
-                        <h2 className="text-lg font-bold text-slate-800 group-hover:text-brand-deep transition-colors">
-                          {catName}
-                        </h2>
-                        {secondaryName && (
-                          <span className="text-xs text-slate-400 font-medium font-mono">
-                            {secondaryName}
-                          </span>
-                        )}
-                      </div>
+                      {/* شارة عدد المنتجات */}
+                      <span className="absolute bottom-3 inset-e-3 bg-white/90 backdrop-blur-md text-brand-deep text-xs font-bold px-3 py-1 rounded-full shadow-xs">
+                        {cat.productCount || 0} {t("certifiedProductsCount")}
+                      </span>
                     </div>
 
-                    <p className="text-xs text-slate-500 leading-relaxed mb-4">
-                      {catDesc}
-                    </p>
-
-                    {/* الفئات الفرعية الشجرية (Subcategories) */}
-                    {cat.subCategories && cat.subCategories.length > 0 && (
-                      <div className="pt-3 border-t border-slate-100">
-                        <p className="text-[11px] font-bold text-slate-400 mb-2">
-                          {t("subcategories")}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {cat.subCategories.map((sub, idx) => {
-                            const subName = getLocalized(sub, "name");
-                            return (
-                              <Link
-                                key={idx}
-                                href={`/category/${cat.slug}?sub=${encodeURIComponent(sub.slug)}`}
-                                className="bg-slate-50 hover:bg-teal-50 hover:text-brand-deep text-slate-600 text-xs px-2.5 py-1 rounded-lg border border-slate-200/60 transition-colors"
-                              >
-                                {subName}
-                              </Link>
-                            );
-                          })}
+                    {/* المحتوى والتفاصيل */}
+                    <div className="p-5 sm:p-6">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                          {getCategoryIcon(cat.icon)}
+                        </div>
+                        <div>
+                          <h2 className="text-lg font-bold text-slate-800 group-hover:text-brand-deep transition-colors">
+                            {catName}
+                          </h2>
+                          {secondaryName && (
+                            <span className="text-xs text-slate-400 font-medium font-mono">
+                              {secondaryName}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    )}
+
+                      <p className="text-xs text-slate-500 leading-relaxed mb-4">
+                        {catDesc}
+                      </p>
+
+                      {/* الفئات الفرعية الشجرية (Subcategories) */}
+                      {cat.subCategories && cat.subCategories.length > 0 && (
+                        <div className="pt-3 border-t border-slate-100">
+                          <p className="text-[11px] font-bold text-slate-400 mb-2">
+                            {t("subcategories")}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {cat.subCategories.map((sub, idx) => {
+                              const subName = getLocalized(sub, "name") || sub.nameAr;
+                              return (
+                                <Link
+                                  key={idx}
+                                  href={`/category/${cat.slug}?sub=${encodeURIComponent(sub.slug)}`}
+                                  className="bg-slate-50 hover:bg-teal-50 hover:text-brand-deep text-slate-600 text-xs px-2.5 py-1 rounded-lg border border-slate-200/60 transition-colors"
+                                >
+                                  {subName}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* زر الانتقال للتصنيف */}
+                  <div className="p-4 bg-slate-50/70 border-t border-slate-100 mt-auto">
+                    <Link
+                      href={`/category/${cat.slug}`}
+                      className="w-full inline-flex items-center justify-between text-xs font-bold text-brand-teal hover:text-brand-deep transition-colors group-hover:translate-x-1 duration-200"
+                    >
+                      <span>
+                        {t("exploreProductsOf")} {catName}
+                      </span>
+                      <ChevronIcon className="w-4 h-4" />
+                    </Link>
                   </div>
                 </div>
-
-                {/* زر الانتقال للتصنيف */}
-                <div className="p-4 bg-slate-50/70 border-t border-slate-100 mt-auto">
-                  <Link
-                    href={`/category/${cat.slug}`}
-                    className="w-full inline-flex items-center justify-between text-xs font-bold text-brand-teal hover:text-brand-deep transition-colors group-hover:translate-x-1 duration-200"
-                  >
-                    <span>
-                      {t("exploreProductsOf")} {catName}
-                    </span>
-                    <ChevronIcon className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       <Footer />

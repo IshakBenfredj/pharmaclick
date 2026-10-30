@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Tag, Layers, ShoppingBag } from 'lucide-react';
 import { ProductCard, ProductData } from '@/components/ui/ProductCard';
-import { MOCK_PRODUCTS } from '@/lib/data/mockData';
 import { useLanguage } from '@/context/LanguageContext';
 
 interface DynamicSection {
@@ -57,14 +56,14 @@ export function DynamicMarketingSections() {
           if (prodData.success && Array.isArray(prodData.products)) {
             setProductsCatalog(prodData.products);
           } else {
-            setProductsCatalog(MOCK_PRODUCTS);
+            setProductsCatalog([]);
           }
         } else {
-          setProductsCatalog(MOCK_PRODUCTS);
+          setProductsCatalog([]);
         }
       } catch (err) {
         console.warn('Dynamic marketing sections fetch error:', err);
-        setProductsCatalog(MOCK_PRODUCTS);
+        setProductsCatalog([]);
       } finally {
         setIsLoading(false);
       }
@@ -87,14 +86,15 @@ export function DynamicMarketingSections() {
         nameAr: p.nameAr,
         nameFr: p.nameFr,
         nameEn: p.nameEn,
+        slug: p.slug,
         brand: p.brand || 'ماركة معتمدة',
         price: p.price,
         originalPrice: p.originalPrice,
         discountPercentage: p.discountPercentage,
-        image: p.images?.[0]?.url || p.image || '/products/hyalu-b5.png',
+        image: p.images?.[0]?.url || p.image || '',
         category: p.categorySlug || 'skincare',
         inStock: p.inStock !== false && (p.stockQuantity === undefined || p.stockQuantity > 0),
-        sizeOrVolume: p.sizeOrVolume || p.shortDescription || '',
+        sizeOrVolume: p.sizeOrVolume || '',
       }));
 
       // In manual mode, it's open (مفتوح لكافة المنتجات المحددة). In dynamic mode, enforce limit.
@@ -115,14 +115,15 @@ export function DynamicMarketingSections() {
           nameAr: p.nameAr,
           nameFr: p.nameFr,
           nameEn: p.nameEn,
+          slug: p.slug,
           brand: p.brand || 'ماركة معتمدة',
           price: p.price,
           originalPrice: p.originalPrice,
           discountPercentage: p.discountPercentage,
-          image: p.images?.[0]?.url || p.image || '/products/hyalu-b5.png',
+          image: p.images?.[0]?.url || p.image || '',
           category: p.categorySlug || 'skincare',
           inStock: p.inStock !== false && (p.stockQuantity === undefined || p.stockQuantity > 0),
-          sizeOrVolume: p.sizeOrVolume || p.shortDescription || '',
+          sizeOrVolume: p.sizeOrVolume || '',
         }));
 
       // Manual is open!

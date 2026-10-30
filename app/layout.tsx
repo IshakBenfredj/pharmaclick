@@ -95,6 +95,7 @@ export const metadata: Metadata = {
   },
 };
 
+import { Suspense } from "react";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { CartProvider } from "@/context/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -163,7 +164,9 @@ export default function RootLayout({
         <LanguageProvider>
           <CartProvider>
             {children}
-            <CartDrawer />
+            <Suspense fallback={null}>
+              <CartDrawer />
+            </Suspense>
             <PwaRegister />
             <PwaInstallPrompt />
           </CartProvider>

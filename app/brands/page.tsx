@@ -4,7 +4,8 @@ import { Footer } from "@/components/layout/Footer";
 import { BrandsClientView, BrandItemData } from "@/components/brands/BrandsClientView";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Brand, Product } from "@/models";
-import { MOCK_BRANDS, MOCK_PRODUCTS } from "@/lib/data/mockData";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "الماركات والمختبرات المعتمدة | PharmaClick",
@@ -61,36 +62,6 @@ export default async function BrandsPage() {
       }
     } catch (err) {
       console.error("Error fetching brands from MongoDB:", err);
-    }
-  }
-
-  // 2. دمج أو استكمال بـ MOCK_BRANDS لضمان ثراء العرض دائماً
-  for (const mb of MOCK_BRANDS) {
-    const alreadyExists = brandsList.some(
-      (b) => b.slug === mb.slug || b._id === mb._id || b.name.toLowerCase() === mb.name.toLowerCase()
-    );
-    if (!alreadyExists) {
-      const pCount = MOCK_PRODUCTS.filter(
-        (p) => p.brandId === mb._id || p.brand.toLowerCase() === mb.name.toLowerCase()
-      ).length;
-
-      brandsList.push({
-        _id: mb._id,
-        name: mb.name,
-        nameAr: mb.nameAr || mb.name,
-        nameFr: mb.nameFr || "",
-        nameEn: mb.nameEn || "",
-        slug: mb.slug,
-        logoUrl: mb.logoUrl,
-        description: mb.description,
-        descriptionFr: mb.descriptionFr || "",
-        descriptionEn: mb.descriptionEn || "",
-        countryOfOrigin: mb.countryOfOrigin,
-        countryOfOriginFr: mb.countryOfOriginFr || "",
-        countryOfOriginEn: mb.countryOfOriginEn || "",
-        isFeatured: mb.isFeatured,
-        productsCount: pCount,
-      });
     }
   }
 

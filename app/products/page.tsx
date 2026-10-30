@@ -3,8 +3,9 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, Category } from "@/models";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "@/lib/data/mockData";
 import { ProductsClientView } from "./ProductsClientView";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "كل المنتجات | PharmaClick",
@@ -20,7 +21,7 @@ export default async function AllProductsPage() {
     try {
       await connectToDatabase();
 
-      const dbProducts = await Product.find({ isOnline: { $ne: false } })
+      const dbProducts = await Product.find({ isOnlineVisible: { $ne: false } })
         .populate("category", "nameAr slug")
         .populate("brand", "name slug")
         .sort({ createdAt: -1 })
@@ -63,41 +64,8 @@ export default async function AllProductsPage() {
         }));
       }
     } catch (err) {
-      console.warn(
-        "MongoDB fetch in /products failed, falling back to mockData:",
-        err,
-      );
+      console.warn("MongoDB fetch in /products failed:", err);
     }
-  }
-
-  // الاحتياط ببيانات الموك عند عدم وجود بيانات في DB
-  if (productsList.length === 0) {
-    productsList = MOCK_PRODUCTS.map((p) => ({
-      _id: p._id,
-      name: p.name,
-      nameAr: p.nameAr || p.name,
-      nameFr: p.nameFr || "",
-      nameEn: p.nameEn || "",
-      slug: p.slug,
-      brand: p.brand,
-      price: p.price,
-      originalPrice: p.originalPrice,
-      discountPercentage: p.discountPercentage,
-      image: p.images[0]?.url || "",
-      category: p.category,
-      categorySlug: p.categorySlug,
-      inStock: p.inStock,
-      sizeOrVolume: p.sizeOrVolume,
-    }));
-  }
-
-  if (categoriesList.length === 0) {
-    categoriesList = MOCK_CATEGORIES.map((c) => ({
-      nameAr: c.nameAr,
-      nameFr: c.nameFr || "",
-      nameEn: c.nameEn || "",
-      slug: c.slug,
-    }));
   }
 
   return (

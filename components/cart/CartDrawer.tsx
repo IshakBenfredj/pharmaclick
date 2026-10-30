@@ -18,7 +18,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 
-export const CartDrawer: React.FC = () => {
+function CartDrawerContent() {
   const pathname = usePathname();
   const {
     items,
@@ -316,6 +316,14 @@ export const CartDrawer: React.FC = () => {
         </div>
       </div>
     </div>
+  );
+}
+
+export const CartDrawer: React.FC = () => {
+  return (
+    <React.Suspense fallback={null}>
+      <CartDrawerContent />
+    </React.Suspense>
   );
 };
 

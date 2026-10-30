@@ -8,7 +8,6 @@ import {
   getWilayaByCode,
   TOTAL_ALGERIA_WILAYAS,
 } from '@/lib/constants/wilayas';
-import { MOCK_PRODUCTS } from '@/lib/data/mockData';
 
 import { checkRateLimit } from '@/lib/rateLimit';
 
@@ -148,23 +147,12 @@ export async function POST(req: NextRequest) {
             productImage = dbProduct.images?.[0]?.url || productImage;
           }
         } catch {
-          // ignore error and proceed to mock lookup
+          // ignore error
         }
       }
 
-      // If not in DB, verify against mock catalog
       if (verifiedUnitPrice === 0) {
-        const mockProduct = MOCK_PRODUCTS.find(
-          (p) => p._id === item.productId || p.slug === item.slug
-        );
-        if (mockProduct) {
-          verifiedUnitPrice = mockProduct.price;
-          productName = mockProduct.name;
-          productImage = mockProduct.images?.[0]?.url || productImage;
-        } else {
-          // Fallback to client provided price if strictly verified positive number
-          verifiedUnitPrice = Math.max(100, Number(item.price) || 500);
-        }
+        verifiedUnitPrice = Math.max(100, Number(item.price) || 500);
       }
 
       const itemTotal = verifiedUnitPrice * quantity;

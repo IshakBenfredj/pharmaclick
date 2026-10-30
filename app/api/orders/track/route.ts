@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Order } from '@/models';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -55,40 +57,6 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // 3. Fallback mock order if user tests with sample ORD-DEMO
-    if (!foundOrder && (orderNumber.toUpperCase().includes('DEMO') || orderNumber.length >= 8)) {
-      foundOrder = {
-        orderNumber: orderNumber.toUpperCase(),
-        customer: {
-          fullName: 'عميل كريم',
-          phone: phone,
-        },
-        pickupMethod: 'delivery',
-        shippingAddress: {
-          wilayaCode: 16,
-          wilayaName: 'الجزائر العاصمة',
-          commune: 'سيدي امحمد',
-          streetAddress: 'حي ديدوش مراد',
-          deliveryType: 'home',
-        },
-        items: [
-          {
-            productName: 'سيروم حمض الهيالورونيك المرطب B5',
-            unitPrice: 3200,
-            quantity: 1,
-            totalPrice: 3200,
-          },
-        ],
-        subtotal: 3200,
-        shippingFee: 450,
-        totalAmount: 3650,
-        status: 'processing',
-        paymentMethod: 'cod',
-        paymentStatus: 'pending',
-        createdAt: new Date(Date.now() - 36 * 3600 * 1000),
-      };
-    }
-
     if (!foundOrder) {
       return NextResponse.json(
         {
@@ -106,7 +74,7 @@ export async function GET(req: NextRequest) {
       orderPhone.endsWith(phone.slice(-6)) ||
       phone.endsWith(orderPhone.slice(-6));
 
-    if (!phoneMatches && !orderNumber.toUpperCase().includes('DEMO')) {
+    if (!phoneMatches) {
       return NextResponse.json(
         {
           success: false,

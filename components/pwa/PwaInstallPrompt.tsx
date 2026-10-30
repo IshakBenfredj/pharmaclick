@@ -99,7 +99,7 @@ export default function PwaInstallPrompt() {
     <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
       <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl shadow-sky-950/20 border border-sky-100 p-4 sm:p-5 relative overflow-hidden">
         {/* Glow accent */}
-        <div className="absolute -top-12 -left-12 w-28 h-28 bg-primary/10 rounded-full blur-xl pointer-events-none" />
+        <div className="absolute -top-12 -left-12 w-28 h-28 bg-brand-deep/10 rounded-full blur-xl pointer-events-none" />
 
         {/* Close Button */}
         <button
@@ -112,7 +112,7 @@ export default function PwaInstallPrompt() {
 
         <div className="flex items-start gap-3.5 pl-6">
           {/* Logo icon */}
-          <div className="relative w-12 h-12 rounded-2xl bg-linear-to-tr from-primary to-sky-600 p-0.5 shrink-0 shadow-md shadow-primary/20 flex items-center justify-center overflow-hidden">
+          <div className="relative w-12 h-12 rounded-2xl bg-linear-pharma p-0.5 shrink-0 shadow-md shadow-brand-deep/20 flex items-center justify-center overflow-hidden">
             <Image
               src="/logo.png"
               alt="PharmaClick App Icon"
@@ -145,7 +145,7 @@ export default function PwaInstallPrompt() {
               </span>
               <span className="text-slate-300">•</span>
               <span className="inline-flex items-center gap-1">
-                <Smartphone className="w-3 h-3 text-primary" />
+                <Smartphone className="w-3 h-3 text-brand-deep" />
                 تثبيت بنقرة واحدة
               </span>
             </div>
@@ -156,14 +156,14 @@ export default function PwaInstallPrompt() {
         <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
           <button
             onClick={handleInstallClick}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-md shadow-primary/20 active:scale-95 transition-all"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-linear-pharma hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-md shadow-brand-deep/30 active:scale-95 transition-all cursor-pointer"
           >
-            <Download className="w-4 h-4" />
-            <span>تثبيت الآن</span>
+            <Download className="w-4 h-4 text-white" />
+            <span className="text-white font-black">تثبيت الآن</span>
           </button>
           <button
             onClick={handleDismiss}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-medium transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
           >
             لاحقاً
           </button>

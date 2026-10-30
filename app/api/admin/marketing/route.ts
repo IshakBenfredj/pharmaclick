@@ -1,54 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
-import { MarketingSection, Product } from '@/models';
-import { MOCK_PRODUCTS } from '@/lib/data/mockData';
+import { MarketingSection } from '@/models';
 
 // Fallback in-memory store if MongoDB is not connected
-let inMemorySections: any[] = [
-  {
-    _id: 'sec_1',
-    title: 'اختيارات مميزة لك',
-    subtitle: 'مجموعة منتقاة بعناية لتعزيز نضارة وإشراقة بشرتك اليومية',
-    emoji: '💎',
-    badgeText: 'موصى به',
-    selectionType: 'manual',
-    products: ['prod-1', 'prod-2', 'prod-3', 'prod-4'],
-    dynamicCriteria: 'featured',
-    limit: 8,
-    backgroundColor: '',
-    sortOrder: 1,
-    isActive: true,
-  },
-  {
-    _id: 'sec_2',
-    title: 'عناية بأسعار أحلى (تخفيضات كبرى)',
-    subtitle: 'عروض حصرية وتخفيضات استثنائية على أشهر الماركات العالمية المعتمدة',
-    emoji: '🏷️',
-    badgeText: 'تخفيضات كبرى',
-    selectionType: 'dynamic',
-    dynamicCriteria: 'on_sale',
-    products: [],
-    limit: 8,
-    backgroundColor: '',
-    sortOrder: 2,
-    isActive: true,
-  },
-  {
-    _id: 'sec_3',
-    title: 'الأكثر طلباً ومبيعاً',
-    subtitle: 'المستحضرات الأكثر ثقة وشراءً من قبل زبائننا في كافة الولايات',
-    emoji: '🔥',
-    badgeText: 'الأكثر مبيعاً',
-    selectionType: 'dynamic',
-    dynamicCriteria: 'best_sellers',
-    products: [],
-    limit: 8,
-    backgroundColor: '',
-    sortOrder: 3,
-    isActive: true,
-  },
-];
+let inMemorySections: any[] = [];
 
 // Helper to format resolved products for frontend
 function formatResolvedProducts(products: any[]) {
@@ -59,15 +15,16 @@ function formatResolvedProducts(products: any[]) {
     nameAr: p.nameAr || p.name || '',
     nameFr: p.nameFr || '',
     nameEn: p.nameEn || '',
-    brand: typeof p.brand === 'string' ? p.brand : (p.brand?.name || 'ماركة معتمدة'),
+    slug: p.slug || '',
+    brand: typeof p.brand === 'string' ? p.brand : (p.brand?.name || 'PharmaClick'),
     price: p.price || 0,
     originalPrice: p.originalPrice,
     discountPercentage: p.discountPercentage || 0,
-    image: p.images?.[0]?.url || p.image || '/products/hyalu-b5.png',
-    category: typeof p.category === 'string' ? p.category : (p.category?.nameAr || 'العناية بالبشرة'),
-    categorySlug: p.categorySlug || 'skincare',
+    image: p.images?.[0]?.url || p.image || '',
+    category: typeof p.category === 'string' ? p.category : (p.category?.nameAr || 'مستحضرات معتمدة'),
+    categorySlug: p.category?.slug || p.categorySlug || '',
     inStock: p.inStock !== false && (p.stockQuantity === undefined || p.stockQuantity > 0),
-    sizeOrVolume: p.shortDescription || p.sizeOrVolume || '',
+    sizeOrVolume: p.sizeOrVolume || '',
   }));
 }
 
@@ -75,25 +32,6 @@ export async function GET() {
   try {
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-      const count = await MarketingSection.countDocuments();
-      if (count === 0) {
-        // Seed default sections
-        for (const s of inMemorySections) {
-          await MarketingSection.create({
-            title: s.title,
-            subtitle: s.subtitle,
-            emoji: s.emoji,
-            badgeText: s.badgeText,
-            selectionType: s.selectionType,
-            dynamicCriteria: s.dynamicCriteria,
-            limit: s.limit,
-            backgroundColor: s.backgroundColor,
-            sortOrder: s.sortOrder,
-            isActive: s.isActive,
-            products: [],
-          });
-        }
-      }
 
       const dbSections = await MarketingSection.find().sort({ sortOrder: 1 });
       const populatedSections = [];
@@ -104,17 +42,6 @@ export async function GET() {
           resolved = await sec.getResolvedProducts();
         } catch (resolveErr) {
           console.warn(`Error resolving products for section ${sec._id}:`, resolveErr);
-        }
-
-        // If dynamic returned 0 from database, provide fallback sample from MOCK_PRODUCTS
-        if (resolved.length === 0 && sec.selectionType === 'dynamic') {
-          if (sec.dynamicCriteria === 'on_sale') {
-            resolved = MOCK_PRODUCTS.filter((p) => p.discountPercentage && p.discountPercentage > 0).slice(0, sec.limit || 8);
-          } else if (sec.dynamicCriteria === 'best_sellers') {
-            resolved = MOCK_PRODUCTS.filter((p) => p.isBestSeller).slice(0, sec.limit || 8);
-          } else {
-            resolved = MOCK_PRODUCTS.slice(0, sec.limit || 8);
-          }
         }
 
         populatedSections.push({
@@ -166,9 +93,7 @@ export async function GET() {
       limit: s.limit || 8,
       backgroundColor: s.backgroundColor || '',
       productIds: s.products || [],
-      resolvedProducts: formatResolvedProducts(
-        (s.products || []).map((pid: string) => MOCK_PRODUCTS.find((p) => p._id === pid)).filter(Boolean)
-      ),
+      resolvedProducts: [],
       order: s.sortOrder,
       isActive: s.isActive,
     })),

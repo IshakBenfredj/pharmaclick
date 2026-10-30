@@ -109,10 +109,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
       <div className="p-3.5 flex-1 flex flex-col justify-between">
         <div>
           {/* العلامة التجارية والحجم */}
-          <div className="flex items-center justify-between text-[11px] mb-1">
-            <span className="text-brand-teal font-bold">{product.brand}</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] mb-1 min-w-0">
+            <span className="text-brand-teal font-bold truncate max-w-[65%] shrink-0">
+              {product.brand}
+            </span>
             {product.sizeOrVolume && (
-              <span className="text-slate-400 font-medium">{product.sizeOrVolume}</span>
+              <span className="text-slate-400 font-medium truncate text-end min-w-0">
+                {product.sizeOrVolume}
+              </span>
             )}
           </div>
 

@@ -4,12 +4,13 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Category, Product } from "@/models";
-import { MOCK_CATEGORIES, MOCK_PRODUCTS } from "@/lib/data/mockData";
 import {
   CategoryViewClient,
   CategoryDetailData,
   CategoryProductItem,
 } from "@/components/category/CategoryViewClient";
+
+export const dynamic = "force-dynamic";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -22,11 +23,18 @@ export async function generateMetadata({ params }: CategoryPageProps) {
   let description = "تصفح مستحضرات العناية والصحة المعتمدة في PharmaClick مع توصيل لكافة الـ 69 ولاية.";
   let image = "/images/default-cat.webp";
 
-  const mockCat = MOCK_CATEGORIES.find((c) => c.slug === slug);
-  if (mockCat) {
-    categoryName = mockCat.nameAr;
-    if (mockCat.descriptionAr) description = mockCat.descriptionAr;
-    if (mockCat.image) image = mockCat.image;
+  if (process.env.MONGODB_URI) {
+    try {
+      await connectToDatabase();
+      const catDoc: any = await Category.findOne({ slug, isActive: { $ne: false } }).lean();
+      if (catDoc) {
+        categoryName = catDoc.nameAr;
+        if (catDoc.descriptionAr) description = catDoc.descriptionAr;
+        if (catDoc.image) image = catDoc.image;
+      }
+    } catch {
+      // ignore
+    }
   }
 
   const title = `${categoryName} | PharmaClick`;
@@ -116,52 +124,6 @@ export default async function CategoryDetailPage({
     }
   }
 
-  // 2. بديل احتياطي من MOCK_CATEGORIES
-  if (!categoryData) {
-    const mockCat = MOCK_CATEGORIES.find((c) => c.slug === slug);
-    if (mockCat) {
-      categoryData = {
-        _id: mockCat._id,
-        nameAr: mockCat.nameAr,
-        nameFr: mockCat.nameFr,
-        nameEn: mockCat.nameEn,
-        slug: mockCat.slug,
-        icon: mockCat.icon,
-        image: mockCat.image,
-        descriptionAr: mockCat.descriptionAr,
-        descriptionFr: mockCat.descriptionFr,
-        descriptionEn: mockCat.descriptionEn,
-        subCategories: mockCat.subCategories || [],
-      };
-    } else {
-      // التحقق مما إذا كان slug لقسم فرعي
-      const parentWithSub = MOCK_CATEGORIES.find((c) =>
-        c.subCategories?.some((s) => s.slug === slug)
-      );
-      if (parentWithSub) {
-        autoSelectSub = slug;
-        categoryData = {
-          _id: parentWithSub._id,
-          nameAr: parentWithSub.nameAr,
-          nameFr: parentWithSub.nameFr,
-          nameEn: parentWithSub.nameEn,
-          slug: parentWithSub.slug,
-          icon: parentWithSub.icon,
-          image: parentWithSub.image,
-          descriptionAr: parentWithSub.descriptionAr,
-          descriptionFr: parentWithSub.descriptionFr,
-          descriptionEn: parentWithSub.descriptionEn,
-          subCategories: parentWithSub.subCategories || [],
-        };
-      }
-    }
-
-    if (categoryData) {
-      childSlugs = (categoryData.subCategories || []).map((s) => s.slug);
-      childNames = (categoryData.subCategories || []).map((s) => s.nameAr);
-    }
-  }
-
   if (!categoryData) {
     notFound();
   }
@@ -236,60 +198,13 @@ export default async function CategoryDetailPage({
             subCategorySlug: subCatSlug || undefined,
             isDirectParent,
             inStock: p.inStock,
-            sizeOrVolume:
-              p.shortDescription || p.sizeOrVolume || "",
+            sizeOrVolume: p.sizeOrVolume || "",
             isBestSeller: p.isBestSeller,
           };
         });
       }
     } catch (err) {
       console.error("Error fetching category products from MongoDB:", err);
-    }
-  }
-
-  // 4. استكمال / دمج مع MOCK_PRODUCTS لضمان عرض كامل وغني دائماً
-  const mockProds = MOCK_PRODUCTS.filter((p) => {
-    const matchesParent = p.categorySlug === categoryData!.slug;
-    const matchesChildSlug =
-      p.subCategorySlug && childSlugs.includes(p.subCategorySlug);
-    const matchesChildName =
-      p.subCategory && childNames.includes(p.subCategory);
-    return matchesParent || matchesChildSlug || matchesChildName;
-  });
-
-  for (const mp of mockProds) {
-    const alreadyExists = productsList.some(
-      (item) => item.slug === mp.slug || item._id === mp._id
-    );
-    if (!alreadyExists) {
-      const isChild =
-        (mp.subCategorySlug && childSlugs.includes(mp.subCategorySlug)) ||
-        (mp.subCategory && childNames.includes(mp.subCategory));
-
-      const isDirectParent = !isChild || !mp.subCategorySlug;
-
-      productsList.push({
-        _id: mp._id,
-        name: mp.name,
-        nameAr: mp.nameAr || mp.name,
-        nameFr: mp.nameFr || "",
-        nameEn: mp.nameEn || "",
-        slug: mp.slug,
-        brand: mp.brand,
-        price: mp.price,
-        originalPrice: mp.originalPrice,
-        discountPercentage: mp.discountPercentage,
-        image: mp.images?.[0]?.url || "",
-        images: mp.images,
-        category: mp.category,
-        categorySlug: mp.categorySlug,
-        subCategory: mp.subCategory,
-        subCategorySlug: mp.subCategorySlug,
-        isDirectParent,
-        inStock: mp.inStock,
-        sizeOrVolume: mp.sizeOrVolume,
-        isBestSeller: mp.isBestSeller,
-      });
     }
   }
 

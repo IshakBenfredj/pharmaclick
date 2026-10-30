@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronRight, ChevronLeft, ArrowLeft, ArrowRight } from "lucide-react";
-import { MOCK_BANNERS, MockBanner } from "@/lib/data/mockData";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface BannerCarouselProps {
@@ -14,7 +13,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
   banners: initialBanners,
 }) => {
   const { getLocalized, direction, t } = useLanguage();
-  const [banners, setBanners] = useState<any[]>(initialBanners || MOCK_BANNERS);
+  const [banners, setBanners] = useState<any[]>(initialBanners || []);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -25,7 +24,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
       try {
         const res = await fetch('/api/banners');
         const data = await res.json();
-        if (isMounted && data.success && Array.isArray(data.banners) && data.banners.length > 0) {
+        if (isMounted && data.success && Array.isArray(data.banners)) {
           setBanners(data.banners);
         }
       } catch (err) {

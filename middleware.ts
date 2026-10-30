@@ -46,13 +46,22 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // 2. الوصول عبر النطاق الرئيسي العام (مثل: domain.com أو pharmaclick.dz أو localhost:3000)
-  // حظر تام وحاسم لكافة مسارات /admin و /admin/login على النطاق العام
-  // الوصول إلى لوحة الإدارة مقتصر ومحصور حصراً عبر النطاق الفرعي dash.
+  // 2. الوصول عبر المسار المباشر /admin (يدعم نطاقات Vercel مثل: pharmaclick-limc.vercel.app/admin وبيئة التطوير)
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    // إرجاع صفحة 404 كاملة لإخفاء وجود لوحة التحكم تماماً عن الزوار ومحركات البحث
-    url.pathname = '/not-found';
-    return NextResponse.rewrite(url, { status: 404 });
+    const adminSession = request.cookies.get('admin_session');
+    const isLogin = pathname === '/admin/login';
+
+    // حماية لوحة التحكم: اشتراط تسجيل الدخول لجميع مسارات الإدارة باستثناء صفحة الدخول /admin/login
+    if (!adminSession?.value && !isLogin) {
+      return NextResponse.redirect(new URL('/admin/login', request.url));
+    }
+
+    // إذا كان المشرف مسجلاً للدخول بالفعل وحاول زيارة /admin/login، يتم تحويله إلى /admin
+    if (adminSession?.value && isLogin) {
+      return NextResponse.redirect(new URL('/admin', request.url));
+    }
+
+    return NextResponse.next();
   }
 
   return NextResponse.next();

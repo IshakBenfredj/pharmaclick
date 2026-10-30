@@ -17,7 +17,6 @@ import {
   Users,
   Eye,
 } from "lucide-react";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "@/lib/data/mockData";
 import { TOTAL_ALGERIA_WILAYAS } from "@/lib/constants/wilayas";
 
 interface DashboardStats {
@@ -27,57 +26,40 @@ interface DashboardStats {
   deliveredOrders: number;
   totalProducts: number;
   lowStockCount: number;
+  totalCategories: number;
 }
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats>({
-    totalSales: 485200,
-    totalOrders: 64,
-    pendingOrders: 8,
-    deliveredOrders: 52,
-    totalProducts: MOCK_PRODUCTS.length,
-    lowStockCount: MOCK_PRODUCTS.filter((p) => p.stockQuantity < 10).length,
+    totalSales: 0,
+    totalOrders: 0,
+    pendingOrders: 0,
+    deliveredOrders: 0,
+    totalProducts: 0,
+    lowStockCount: 0,
+    totalCategories: 0,
   });
 
-  const [recentOrders, setRecentOrders] = useState([
-    {
-      id: "ORD-2026-948123",
-      customer: "أحمد بن علي",
-      phone: "0550123456",
-      wilaya: "الجزائر (16)",
-      totalAmount: 12400,
-      deliveryType: "لباب المنزل",
-      status: "pending",
-      date: "اليوم، 11:20 ص",
-    },
-    {
-      id: "ORD-2026-948122",
-      customer: "فاطمة الزهراء قاسمي",
-      phone: "0661987654",
-      wilaya: "وهران (31)",
-      totalAmount: 7600,
-      deliveryType: "Stop Desk",
-      status: "processing",
-      date: "اليوم، 09:45 ص",
-    },
-    {
-      id: "ORD-2026-948121",
-      customer: "محمد لمين بوزيد",
-      phone: "0772345678",
-      wilaya: "قسنطينة (25)",
-      totalAmount: 18200,
-      deliveryType: "لباب المنزل",
-      status: "shipped",
-      date: "أمس",
-    },
-  ]);
+  const [recentOrders, setRecentOrders] = useState<
+    Array<{
+      id: string;
+      customer: string;
+      phone: string;
+      wilaya: string;
+      totalAmount: number;
+      deliveryType: string;
+      status: string;
+      date: string;
+    }>
+  >([]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [ordersRes, productsRes] = await Promise.all([
+        const [ordersRes, productsRes, categoriesRes] = await Promise.all([
           fetch("/api/admin/orders"),
           fetch("/api/admin/products"),
+          fetch("/api/categories"),
         ]);
 
         if (ordersRes.ok) {
@@ -97,29 +79,27 @@ export default function AdminDashboardPage() {
 
             setStats((prev) => ({
               ...prev,
-              totalSales: totalSales > 0 ? totalSales : prev.totalSales,
+              totalSales,
               totalOrders: list.length,
               pendingOrders,
               deliveredOrders,
             }));
 
-            if (list.length > 0) {
-              setRecentOrders(
-                list.slice(0, 5).map((o: any) => ({
-                  id: o.orderNumber || o.id,
-                  customer: o.customerName,
-                  phone: o.phone,
-                  wilaya: `${o.wilaya} (${o.wilayaCode})`,
-                  totalAmount: o.totalAmount,
-                  deliveryType:
-                    o.deliveryType === "home" ? "لباب المنزل" : "Stop Desk",
-                  status: o.status,
-                  date: o.createdAt
-                    ? new Date(o.createdAt).toLocaleDateString("ar-DZ")
-                    : "اليوم",
-                })),
-              );
-            }
+            setRecentOrders(
+              list.slice(0, 5).map((o: any) => ({
+                id: o.orderNumber || o.id,
+                customer: o.customerName,
+                phone: o.phone,
+                wilaya: `${o.wilaya} (${o.wilayaCode})`,
+                totalAmount: o.totalAmount,
+                deliveryType:
+                  o.deliveryType === "home" ? "لباب المنزل" : "Stop Desk",
+                status: o.status,
+                date: o.createdAt
+                  ? new Date(o.createdAt).toLocaleDateString("ar-DZ")
+                  : "اليوم",
+              })),
+            );
           }
         }
 
@@ -134,6 +114,16 @@ export default function AdminDashboardPage() {
               ...prev,
               totalProducts: plist.length,
               lowStockCount,
+            }));
+          }
+        }
+
+        if (categoriesRes.ok) {
+          const categoriesData = await categoriesRes.json();
+          if (categoriesData.success && Array.isArray(categoriesData.categories)) {
+            setStats((prev) => ({
+              ...prev,
+              totalCategories: categoriesData.categories.length,
             }));
           }
         }
@@ -279,7 +269,7 @@ export default function AdminDashboardPage() {
               {stats.totalProducts}
             </div>
             <p className="text-[11px] text-slate-500 font-medium">
-              موزعة عبر {MOCK_CATEGORIES.length} أقسام وتصنيفات رئيسية
+              موزعة عبر {stats.totalCategories} أقسام وتصنيفات رئيسية
             </p>
           </div>
         </div>
@@ -342,41 +332,52 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentOrders.map((order) => (
-                  <tr
-                    key={order.id}
-                    className="hover:bg-slate-50/60 transition-colors"
-                  >
-                    <td className="py-3.5 px-3 font-extrabold text-brand-deep">
-                      {order.id}
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <div className="font-bold text-slate-900">
-                        {order.customer}
-                      </div>
-                      <div className="text-[11px] text-slate-400 font-mono">
-                        {order.phone}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <div className="font-semibold text-slate-800">
-                        {order.wilaya}
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {order.deliveryType}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-3 font-black text-slate-900">
-                      {order.totalAmount.toLocaleString("ar-DZ")} دج
-                    </td>
-                    <td className="py-3.5 px-3">
-                      {getStatusBadge(order.status)}
-                    </td>
-                    <td className="py-3.5 px-3 text-left text-slate-400 font-medium">
-                      {order.date}
+                {recentOrders.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="py-10 text-center text-slate-400 font-bold"
+                    >
+                      لا توجد أي طلبيات مسجلة حتى الآن.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  recentOrders.map((order) => (
+                    <tr
+                      key={order.id}
+                      className="hover:bg-slate-50/60 transition-colors"
+                    >
+                      <td className="py-3.5 px-3 font-extrabold text-brand-deep">
+                        {order.id}
+                      </td>
+                      <td className="py-3.5 px-3">
+                        <div className="font-bold text-slate-900">
+                          {order.customer}
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-mono">
+                          {order.phone}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-3">
+                        <div className="font-semibold text-slate-800">
+                          {order.wilaya}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {order.deliveryType}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-3 font-black text-slate-900">
+                        {order.totalAmount.toLocaleString("ar-DZ")} دج
+                      </td>
+                      <td className="py-3.5 px-3">
+                        {getStatusBadge(order.status)}
+                      </td>
+                      <td className="py-3.5 px-3 text-left text-slate-400 font-medium">
+                        {order.date}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

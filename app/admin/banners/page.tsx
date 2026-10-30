@@ -61,14 +61,12 @@ export default function AdminBannersPage() {
   const [subtitle, setSubtitle] = useState("");
   const [subtitleFr, setSubtitleFr] = useState("");
   const [subtitleEn, setSubtitleEn] = useState("");
-  const [badgeText, setBadgeText] = useState("عرض حصري");
+  const [badgeText, setBadgeText] = useState("");
   const [badgeTextFr, setBadgeTextFr] = useState("");
   const [badgeTextEn, setBadgeTextEn] = useState("");
-  const [imageUrlDesktop, setImageUrlDesktop] = useState(
-    "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1600&auto=format&fit=crop&q=85",
-  );
+  const [imageUrlDesktop, setImageUrlDesktop] = useState("");
   const [imageUrlMobile, setImageUrlMobile] = useState("");
-  const [linkUrl, setLinkUrl] = useState("/category/skincare");
+  const [linkUrl, setLinkUrl] = useState("/products");
   const [buttonText, setButtonText] = useState("اكتشف الآن");
   const [buttonTextFr, setButtonTextFr] = useState("");
   const [buttonTextEn, setButtonTextEn] = useState("");
@@ -163,11 +161,9 @@ export default function AdminBannersPage() {
         setBadgeText("عرض حصري");
         setBadgeTextFr("");
         setBadgeTextEn("");
-        setImageUrlDesktop(
-          "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1600&auto=format&fit=crop&q=85",
-        );
+        setImageUrlDesktop("");
         setImageUrlMobile("");
-        setLinkUrl("/category/skincare");
+        setLinkUrl("/products");
         setButtonText("اكتشف الآن");
         setButtonTextFr("");
         setButtonTextEn("");
@@ -329,6 +325,19 @@ export default function AdminBannersPage() {
           <RefreshCw className="w-8 h-8 text-brand-teal animate-spin mx-auto" />
           <p className="text-sm font-bold text-slate-600">
             جارٍ جلب اللافتات من قاعدة البيانات...
+          </p>
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!isLoading && banners.length === 0 && (
+        <div className="bg-white rounded-3xl p-16 text-center border border-slate-200/80 space-y-3">
+          <ImageIcon className="w-12 h-12 text-slate-300 mx-auto" />
+          <h3 className="font-extrabold text-base text-slate-700">
+            لا توجد أي لافتات إعلانية حالياً
+          </h3>
+          <p className="text-xs text-slate-400">
+            اضغط على زر "إضافة لافتة جديدة" أعلاه لرفع لافتات السلايدر الرئيسي للمتجر.
           </p>
         </div>
       )}

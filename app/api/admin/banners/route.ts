@@ -1,32 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Banner } from '@/models';
-import { MOCK_BANNERS } from '@/lib/data/mockData';
+
+export const dynamic = 'force-dynamic';
 
 // 1. GET: جلب جميع اللافتات الإعلانية للوحة التحكم
 export async function GET() {
   try {
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-
-      // Seed if empty
-      const count = await Banner.countDocuments();
-      if (count === 0) {
-        for (let i = 0; i < MOCK_BANNERS.length; i++) {
-          const mb = MOCK_BANNERS[i];
-          await Banner.create({
-            title: mb.title,
-            subtitle: mb.subtitle,
-            badgeText: mb.badgeText || 'تخفيضات موسمية حصرية',
-            imageUrlDesktop: mb.imageUrlDesktop,
-            imageUrlMobile: mb.imageUrlMobile || mb.imageUrlDesktop,
-            linkUrl: mb.linkUrl,
-            buttonText: mb.buttonText || 'اكتشف الآن',
-            sortOrder: i + 1,
-            isActive: true,
-          });
-        }
-      }
 
       const banners = await Banner.find().sort({ sortOrder: 1, createdAt: -1 }).lean();
 
@@ -59,11 +41,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      banners: MOCK_BANNERS.map((b, i) => ({
-        ...b,
-        sortOrder: i + 1,
-        isActive: true,
-      })),
+      banners: [],
     });
   } catch (error: any) {
     return NextResponse.json(
@@ -131,20 +109,20 @@ export async function POST(req: NextRequest) {
       badgeTextFr: badgeTextFr?.trim() || '',
       badgeTextEn: badgeTextEn?.trim() || '',
       imageUrlDesktop: imageUrlDesktop.trim(),
-      imageUrlMobile: (imageUrlMobile?.trim() || imageUrlDesktop.trim()),
+      imageUrlMobile: imageUrlMobile?.trim() || imageUrlDesktop.trim(),
       linkUrl: linkUrl.trim(),
       buttonText: buttonText?.trim() || 'اكتشف الآن',
       buttonTextFr: buttonTextFr?.trim() || '',
       buttonTextEn: buttonTextEn?.trim() || '',
       sortOrder: Number(sortOrder) || 0,
       isActive: Boolean(isActive),
-      startDate: startDate ? new Date(startDate) : null,
-      endDate: endDate ? new Date(endDate) : null,
+      startDate: startDate ? new Date(startDate) : undefined,
+      endDate: endDate ? new Date(endDate) : undefined,
     };
 
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-      const newBanner = await Banner.create(payload);
+      const newBanner: any = await Banner.create(payload);
       return NextResponse.json({
         success: true,
         message: 'تم إضافة اللافتة الإعلانية بنجاح',
@@ -157,7 +135,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'تم إضافة اللافتة (نمط الذاكرة)',
+      message: 'تم إضافة اللافتة',
       banner: {
         _id: `ban_${Date.now()}`,
         ...payload,
@@ -171,7 +149,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// 3. PATCH / PUT: تحديث لافتة أو تغيير حالتها / ترتيبها
+// 3. PATCH: تحديث لافتة أو تغيير حالتها / ترتيبها
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();

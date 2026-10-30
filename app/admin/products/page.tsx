@@ -21,13 +21,13 @@ import {
   X,
 } from "lucide-react";
 import {
-  MOCK_PRODUCTS,
-  MOCK_CATEGORIES,
   MockProduct,
+  MockCategory,
 } from "@/lib/data/mockData";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<MockProduct[]>([]);
+  const [categories, setCategories] = useState<MockCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -36,6 +36,17 @@ export default function AdminProductsPage() {
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.categories)) {
+          setCategories(data.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchProducts = async () => {
     setIsLoading(true);
@@ -54,11 +65,10 @@ export default function AdminProductsPage() {
           return;
         }
       }
-      // Fallback
-      setProducts(MOCK_PRODUCTS);
+      setProducts([]);
     } catch (err: any) {
       console.warn("Error fetching products from backend:", err);
-      setProducts(MOCK_PRODUCTS);
+      setProducts([]);
     } finally {
       setIsLoading(false);
     }
@@ -189,7 +199,7 @@ export default function AdminProductsPage() {
             className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal font-bold"
           >
             <option value="all">كافة الأقسام والتصنيفات</option>
-            {MOCK_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat.slug} value={cat.slug}>
                 {cat.nameAr}
               </option>

@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
-import { MockProduct, MOCK_PRODUCTS } from "@/lib/data/mockData";
+import { MockProduct } from "@/lib/data/mockData";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models";
+
+export const dynamic = "force-dynamic";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -46,7 +48,11 @@ function formatProductDoc(doc: any): MockProduct {
     stockQuantity: doc.stockQuantity ?? 10,
     rating: doc.rating ?? 4.8,
     reviewsCount: doc.reviewsCount ?? 15,
-    sizeOrVolume: doc.shortDescription || doc.sizeOrVolume || "",
+    sizeOrVolume: doc.sizeOrVolume || "",
+    shortDescription: doc.shortDescription || doc.shortDescriptionAr || "",
+    shortDescriptionAr: doc.shortDescriptionAr || doc.shortDescription || "",
+    shortDescriptionFr: doc.shortDescriptionFr || "",
+    shortDescriptionEn: doc.shortDescriptionEn || "",
     variants: Array.isArray(doc.variants) ? doc.variants : [],
     description: doc.description || "",
     descriptionAr: doc.descriptionAr || doc.description || "",
@@ -70,8 +76,14 @@ export async function generateMetadata({ params }: ProductPageProps) {
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
+      const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
+      const orConditions: any[] = [{ slug }];
+      if (isObjectId) {
+        orConditions.push({ _id: slug });
+      }
+
       const doc = await Product.findOne({
-        $or: [{ slug }, { _id: slug.match(/^[0-9a-fA-F]{24}$/) ? slug : null }],
+        $or: orConditions,
         isOnlineVisible: { $ne: false },
       })
         .populate("category", "nameAr nameFr slug")
@@ -84,10 +96,6 @@ export async function generateMetadata({ params }: ProductPageProps) {
     } catch {
       // fallback
     }
-  }
-
-  if (!product) {
-    product = MOCK_PRODUCTS.find((p) => p.slug === slug || p._id === slug) || null;
   }
 
   if (!product) {
@@ -129,8 +137,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     try {
       await connectToDatabase();
 
+      const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
+      const orConditions: any[] = [{ slug }];
+      if (isObjectId) {
+        orConditions.push({ _id: slug });
+      }
+
       const doc = await Product.findOne({
-        $or: [{ slug }, { _id: slug.match(/^[0-9a-fA-F]{24}$/) ? slug : null }],
+        $or: orConditions,
         isOnlineVisible: { $ne: false },
       })
         .populate("category", "nameAr nameFr slug")
@@ -164,26 +178,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     }
   }
 
-  // 2. بديل احتياطي متكامل من MOCK_PRODUCTS إذا لم يُعثر عليه في قاعدة البيانات
-  if (!product) {
-    product = MOCK_PRODUCTS.find((p) => p.slug === slug || p._id === slug) || null;
-  }
-
   if (!product) {
     notFound();
-  }
-
-  // استكمال المستحضرات ذات الصلة إن لم تكن كافية
-  if (relatedProducts.length < 4) {
-    const fallbackRelated = MOCK_PRODUCTS.filter(
-      (p) =>
-        p._id !== product!._id &&
-        p.slug !== product!.slug &&
-        (p.categorySlug === product!.categorySlug || p.brandId === product!.brandId) &&
-        !relatedProducts.some((r) => r.slug === p.slug || r._id === p._id)
-    ).slice(0, 4 - relatedProducts.length);
-
-    relatedProducts = [...relatedProducts, ...fallbackRelated];
   }
 
   return (

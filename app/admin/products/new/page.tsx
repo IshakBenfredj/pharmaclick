@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -20,45 +20,74 @@ import {
 } from "lucide-react";
 import { FormLabelWithHelp } from "@/components/ui";
 import { R2ImageUploader } from "@/components/admin/R2ImageUploader";
-import { MOCK_CATEGORIES, MOCK_BRANDS } from "@/lib/data/mockData";
+import { MockCategory, MockBrand } from "@/lib/data/mockData";
 
 export default function AdminNewProductPage() {
   const router = useRouter();
+
+  const [categoriesList, setCategoriesList] = useState<MockCategory[]>([]);
+  const [brandsList, setBrandsList] = useState<MockBrand[]>([]);
 
   // Form states
   const [name, setName] = useState("");
   const [nameFr, setNameFr] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [slug, setSlug] = useState("");
-  const [category, setCategory] = useState(
-    MOCK_CATEGORIES[0]?.nameAr || "العناية بالبشرة",
-  );
-  const [categorySlug, setCategorySlug] = useState(
-    MOCK_CATEGORIES[0]?.slug || "skincare",
-  );
-  const [brand, setBrand] = useState(MOCK_BRANDS[0]?.name || "La Roche-Posay");
-  const [price, setPrice] = useState<number>(3800);
+  const [category, setCategory] = useState("");
+  const [categorySlug, setCategorySlug] = useState("");
+  const [subCategorySlug, setSubCategorySlug] = useState("");
+  const [brand, setBrand] = useState("");
+  const [price, setPrice] = useState<number | "">("");
   const [originalPrice, setOriginalPrice] = useState<number | "">("");
-  const [stockQuantity, setStockQuantity] = useState<number>(25);
-  const [sizeOrVolume, setSizeOrVolume] = useState("30 مل");
-  const [imageUrl, setImageUrl] = useState("/products/hyalu-b5.png");
+  const [stockQuantity, setStockQuantity] = useState<number | "">(10);
+  const [sizeOrVolume, setSizeOrVolume] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [shortDescriptionFr, setShortDescriptionFr] = useState("");
   const [shortDescriptionEn, setShortDescriptionEn] = useState("");
   const [description, setDescription] = useState("");
   const [descriptionFr, setDescriptionFr] = useState("");
   const [descriptionEn, setDescriptionEn] = useState("");
-  const [usageInstructions, setUsageInstructions] = useState(
-    "يوضع من 3 إلى 4 قطرات صباحاً ومساءً على بشرة نظيفة وجافة للوجه والرقبة مع التدليك اللطيف.",
-  );
+  const [usageInstructions, setUsageInstructions] = useState("");
   const [usageInstructionsFr, setUsageInstructionsFr] = useState("");
   const [usageInstructionsEn, setUsageInstructionsEn] = useState("");
-  const [healthWarnings, setHealthWarnings] = useState(
-    "للاستعمال الخارجي فقط. تجنب ملامسة محيط العينين.",
-  );
+  const [healthWarnings, setHealthWarnings] = useState("");
   const [healthWarningsFr, setHealthWarningsFr] = useState("");
   const [healthWarningsEn, setHealthWarningsEn] = useState("");
   const [inStock, setInStock] = useState(true);
+
+  useEffect(() => {
+    const fetchLists = async () => {
+      try {
+        const [catRes, brandRes] = await Promise.all([
+          fetch("/api/categories"),
+          fetch("/api/brands"),
+        ]);
+        if (catRes.ok) {
+          const catData = await catRes.json();
+          if (catData.success && Array.isArray(catData.categories)) {
+            setCategoriesList(catData.categories);
+            if (catData.categories.length > 0) {
+              setCategorySlug(catData.categories[0].slug);
+              setCategory(catData.categories[0].nameAr);
+            }
+          }
+        }
+        if (brandRes.ok) {
+          const brandData = await brandRes.json();
+          if (brandData.success && Array.isArray(brandData.brands)) {
+            setBrandsList(brandData.brands);
+            if (brandData.brands.length > 0) {
+              setBrand(brandData.brands[0].name);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Error loading categories/brands:", err);
+      }
+    };
+    fetchLists();
+  }, []);
 
   // Status states
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,12 +111,17 @@ export default function AdminNewProductPage() {
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedSlug = e.target.value;
-    const catObj = MOCK_CATEGORIES.find((c) => c.slug === selectedSlug);
+    const catObj = categoriesList.find((c) => c.slug === selectedSlug);
     if (catObj) {
       setCategorySlug(catObj.slug);
       setCategory(catObj.nameAr);
+      setSubCategorySlug("");
     }
   };
+
+  const selectedCategoryObj = categoriesList.find(
+    (c) => c.slug === categorySlug,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,10 +138,19 @@ export default function AdminNewProductPage() {
       return;
     }
 
-    if (!price || price <= 0) {
+    if (!price || Number(price) <= 0) {
       setFeedback({
         type: "error",
         message: "يرجى إدخال سعر صالح أكبر من الصفر",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!imageUrl.trim()) {
+      setFeedback({
+        type: "error",
+        message: "يرجى رفع صورة للمستحضر عبر Cloudflare R2 أو إدخال رابطها المباشر",
       });
       setIsSubmitting(false);
       return;
@@ -124,14 +167,15 @@ export default function AdminNewProductPage() {
           nameFr: nameFr.trim() || undefined,
           nameEn: nameEn.trim() || undefined,
           slug: slug.trim(),
-          category,
+          category: categorySlug || category,
           categorySlug,
+          subCategory: subCategorySlug || undefined,
           brand,
           price: Number(price),
           originalPrice: originalPrice ? Number(originalPrice) : undefined,
           stockQuantity: Number(stockQuantity) || 0,
           sizeOrVolume: sizeOrVolume.trim(),
-          imageUrl: imageUrl.trim() || "/products/hyalu-b5.png",
+          imageUrl: imageUrl.trim(),
           summary: summary.trim(),
           shortDescriptionFr: shortDescriptionFr.trim() || undefined,
           shortDescriptionEn: shortDescriptionEn.trim() || undefined,
@@ -205,8 +249,7 @@ export default function AdminNewProductPage() {
             إضافة مستحضر جديد للمتجر
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            املأ بيانات ومواصفات المستحضر مع إمكانية رفع الصور مباشرة عبر
-            Cloudflare R2 Pre-signed URLs.
+            قم بإدخال بيانات المستحضر الجديد وتفاصيله ليتم عرضه ونشره فورياً في المتجر.
           </p>
         </div>
 
@@ -336,19 +379,57 @@ export default function AdminNewProductPage() {
                 required
                 helpText="التصنيف الأساسي للمستحضر داخل المتجر، مما يسهل على الزبائن استكشافه والفلترة عبر الأقسام."
               />
-              <select
-                id="productCategorySelect"
-                value={categorySlug}
-                onChange={handleCategoryChange}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
-              >
-                {MOCK_CATEGORIES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.nameAr} ({c.nameFr})
-                  </option>
-                ))}
-              </select>
+              {categoriesList.length === 0 ? (
+                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between">
+                  <span>لم يتم إضافة أي قسم بعد.</span>
+                  <Link
+                    href="/admin/categories"
+                    className="font-black underline text-brand-deep"
+                  >
+                    + أضف قسماً أولاً
+                  </Link>
+                </div>
+              ) : (
+                <select
+                  id="productCategorySelect"
+                  value={categorySlug}
+                  onChange={handleCategoryChange}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
+                >
+                  {categoriesList.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.nameAr} {c.nameFr ? `(${c.nameFr})` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
+
+            {/* Field 3-B: Subcategory (if available) */}
+            {selectedCategoryObj?.subCategories &&
+              selectedCategoryObj.subCategories.length > 0 && (
+                <div>
+                  <FormLabelWithHelp
+                    label="التصنيف الفرعي (اختياري)"
+                    htmlFor="productSubCategorySelect"
+                    badge="اختياري"
+                    helpText="التصنيف الفرعي الدقيق داخل القسم الرئيسي المختار."
+                  />
+                  <select
+                    id="productSubCategorySelect"
+                    value={subCategorySlug}
+                    onChange={(e) => setSubCategorySlug(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
+                  >
+                    <option value="">-- بدون تصنيف فرعي --</option>
+                    {selectedCategoryObj.subCategories.map((sub: any) => (
+                      <option key={sub.slug} value={sub.slug}>
+                        {sub.nameAr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
             {/* Field 4: Brand */}
             <div>
@@ -358,18 +439,30 @@ export default function AdminNewProductPage() {
                 required
                 helpText="الماركة أو المخبر المصنع للمستحضر لربطه بصفحة العلامة التجارية وشعارها وبلد المنشأ."
               />
-              <select
-                id="productBrandSelect"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
-              >
-                {MOCK_BRANDS.map((b) => (
-                  <option key={b.slug} value={b.name}>
-                    {b.name} - {b.countryOfOrigin}
-                  </option>
-                ))}
-              </select>
+              {brandsList.length === 0 ? (
+                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between">
+                  <span>لم يتم إضافة أي علامة تجارية بعد.</span>
+                  <Link
+                    href="/admin/brands"
+                    className="font-black underline text-brand-deep"
+                  >
+                    + أضف علامة تجارية أولاً
+                  </Link>
+                </div>
+              ) : (
+                <select
+                  id="productBrandSelect"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
+                >
+                  {brandsList.map((b) => (
+                    <option key={b.slug} value={b.name}>
+                      {b.name} {b.countryOfOrigin ? `- ${b.countryOfOrigin}` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
         </div>
@@ -397,8 +490,13 @@ export default function AdminNewProductPage() {
                   required
                   min={100}
                   step={50}
+                  placeholder="مثال: 3800"
                   value={price}
-                  onChange={(e) => setPrice(Number(e.target.value))}
+                  onChange={(e) =>
+                    setPrice(
+                      e.target.value === "" ? "" : Number(e.target.value),
+                    )
+                  }
                   className="w-full px-4 py-2.5 pl-12 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-extrabold"
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
@@ -419,7 +517,7 @@ export default function AdminNewProductPage() {
                 <input
                   id="productOriginalPriceInput"
                   type="number"
-                  min={price}
+                  min={price || 100}
                   placeholder="مثال: 4500"
                   value={originalPrice}
                   onChange={(e) =>
@@ -448,8 +546,13 @@ export default function AdminNewProductPage() {
                 type="number"
                 min={0}
                 required
+                placeholder="مثال: 25"
                 value={stockQuantity}
-                onChange={(e) => setStockQuantity(Number(e.target.value))}
+                onChange={(e) =>
+                  setStockQuantity(
+                    e.target.value === "" ? "" : Number(e.target.value),
+                  )
+                }
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-extrabold"
               />
             </div>
@@ -457,14 +560,14 @@ export default function AdminNewProductPage() {
             {/* Field 8: Size or Volume */}
             <div>
               <FormLabelWithHelp
-                label="السعة أو الحجم"
+                label="السعة أو الحجم أو العبوة"
                 htmlFor="productSizeInput"
-                helpText="حجم العبوة أو وزنها (مثال: 30 مل، 50 جم، 60 كبسولة) لتوضيح المواصفات بدقة للزبون في بطاقة العرض."
+                helpText="حجم العبوة أو هيئة المنتج (مثال: 50 مل، طقم متكامل، 60 كبسولة، 100 جم) لتوضيح المواصفات بدقة للزبون في بطاقة العرض."
               />
               <input
                 id="productSizeInput"
                 type="text"
-                placeholder="مثال: 50 مل"
+                placeholder="مثال: 50 مل، طقم متكامل، 60 كبسولة"
                 value={sizeOrVolume}
                 onChange={(e) => setSizeOrVolume(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
@@ -567,6 +670,39 @@ export default function AdminNewProductPage() {
                   <p className="text-[11px] text-slate-500">
                     الشرح التفصيلي للتركيبة والمواد الفعالة للمستحضر.
                   </p>
+                </div>
+              </div>
+
+              {/* بطاقة توضيحية ومعاينة لجدول المواصفات الأنيق */}
+              <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 space-y-2.5">
+                <div className="flex items-center gap-2 text-brand-deep font-extrabold">
+                  <Layers className="w-4 h-4 text-brand-teal" />
+                  <span>معاينة جدول المواصفات والتركيبة المعروض في صفحة المستحضر:</span>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  يتم ملء بطاقات المواصفات الأربع تلقائياً من الحقول التي أدخلتها بالأعلى، ويظهر النص التفصيلي أسفلها مباشرة:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
+                  <div className="bg-white p-3 rounded-xl border border-teal-100/80 flex justify-between items-center shadow-2xs">
+                    <span className="text-slate-400">العلامة التجارية:</span>
+                    <span className="font-extrabold text-slate-800">{brand || "—"}</span>
+                  </div>
+                  <div className="bg-white p-3 rounded-xl border border-teal-100/80 flex justify-between items-center shadow-2xs">
+                    <span className="text-slate-400">التصنيف:</span>
+                    <span className="font-extrabold text-slate-800">{category || "—"}</span>
+                  </div>
+                  <div className="bg-white p-3 rounded-xl border border-teal-100/80 flex justify-between items-center shadow-2xs">
+                    <span className="text-slate-400">الحجم أو العبوة:</span>
+                    <span className="font-extrabold text-slate-800">{sizeOrVolume || "—"}</span>
+                  </div>
+                  <div className="bg-white p-3 rounded-xl border border-teal-100/80 flex justify-between items-center shadow-2xs">
+                    <span className="text-slate-400">حالة التوفر بالمخزون:</span>
+                    <span className="font-extrabold text-emerald-600">
+                      {stockQuantity !== "" && Number(stockQuantity) > 0
+                        ? `متوفر فوري (${stockQuantity} قطعة)`
+                        : "غير متوفر"}
+                    </span>
+                  </div>
                 </div>
               </div>
 

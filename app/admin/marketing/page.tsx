@@ -31,11 +31,7 @@ import {
   Settings,
 } from "lucide-react";
 import { FormLabelWithHelp } from "@/components/ui";
-import {
-  MOCK_PRODUCTS,
-  MOCK_CATEGORIES,
-  MockProduct,
-} from "@/lib/data/mockData";
+import { MockProduct } from "@/lib/data/mockData";
 
 export type SelectionType = "manual" | "dynamic";
 export type DynamicCriteria =
@@ -135,9 +131,8 @@ const BACKGROUND_OPTIONS = [
 
 export default function AdminMarketingPage() {
   const [sections, setSections] = useState<MarketingSectionItem[]>([]);
-  const [catalogProducts, setCatalogProducts] =
-    useState<MockProduct[]>(MOCK_PRODUCTS);
-  const [categoriesList, setCategoriesList] = useState<any[]>(MOCK_CATEGORIES);
+  const [catalogProducts, setCatalogProducts] = useState<MockProduct[]>([]);
+  const [categoriesList, setCategoriesList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
 
@@ -249,22 +244,14 @@ export default function AdminMarketingPage() {
 
       if (prodRes.ok) {
         const prodData = await prodRes.json();
-        if (
-          prodData.success &&
-          Array.isArray(prodData.products) &&
-          prodData.products.length > 0
-        ) {
+        if (prodData.success && Array.isArray(prodData.products)) {
           setCatalogProducts(prodData.products);
         }
       }
 
       if (catRes.ok) {
         const catData = await catRes.json();
-        if (
-          catData.success &&
-          Array.isArray(catData.categories) &&
-          catData.categories.length > 0
-        ) {
+        if (catData.success && Array.isArray(catData.categories)) {
           setCategoriesList(catData.categories);
         }
       }
@@ -694,15 +681,22 @@ export default function AdminMarketingPage() {
           <button
             onClick={() => {
               setNewTitle("");
+              setNewTitleFr("");
+              setNewTitleEn("");
               setNewSubtitle("");
+              setNewSubtitleFr("");
+              setNewSubtitleEn("");
               setNewEmoji("🏷️");
               setNewBadge("جديد");
+              setNewBadgeFr("");
+              setNewBadgeEn("");
               setNewSelectionType("manual");
               setNewDynamicCriteria("on_sale");
               setNewTargetCategory("all");
               setNewLimit(8);
-              setNewSelectedProductIds([]);
+              setNewBackgroundColor("");
               setNewOrder(sections.length + 1);
+              setNewSelectedProductIds([]);
               setIsAddModalOpen(true);
             }}
             className="px-5 py-3 rounded-2xl bg-linear-to-r from-brand-deep via-brand-teal to-brand-green text-white font-black text-sm shadow-md shadow-brand-deep/20 hover:opacity-95 transition-all inline-flex items-center gap-2 cursor-pointer"
@@ -1977,7 +1971,7 @@ export default function AdminMarketingPage() {
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal font-bold"
                   >
                     <option value="all">كافة الأقسام</option>
-                    {MOCK_CATEGORIES.map((c) => (
+                    {categoriesList.map((c) => (
                       <option key={c.slug} value={c.slug}>
                         {c.nameAr}
                       </option>

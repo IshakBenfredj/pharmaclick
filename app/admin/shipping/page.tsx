@@ -113,13 +113,11 @@ export default function AdminShippingSettingsPage() {
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
               <Link
-                href="/"
+                href="/admin"
                 className="hover:text-brand-deep transition-colors"
               >
-                الرئيسية
+                لوحة الإدارة
               </Link>
-              <span>/</span>
-              <span className="text-slate-800 font-semibold">لوحة الإدارة</span>
               <span>/</span>
               <span className="text-slate-800 font-semibold">
                 إعدادات الشحن والتوصيل

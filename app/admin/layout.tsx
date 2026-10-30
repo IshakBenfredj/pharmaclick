@@ -31,43 +31,43 @@ interface AdminNavItem {
 const NAV_ITEMS: AdminNavItem[] = [
   {
     title: "نظرة عامة والإحصائيات",
-    href: "/",
+    href: "/admin",
     icon: LayoutDashboard,
   },
   {
     title: "إدارة المنتجات",
-    href: "/products",
+    href: "/admin/products",
     icon: Package,
   },
   {
     title: "الأقسام والتصنيفات",
-    href: "/categories",
+    href: "/admin/categories",
     icon: Layers,
   },
   {
     title: "العلامات التجارية",
-    href: "/brands",
+    href: "/admin/brands",
     icon: Award,
   },
   {
     title: "المحرك الترويجي",
-    href: "/marketing",
+    href: "/admin/marketing",
     icon: Sliders,
   },
   {
     title: "اللافتات الإعلانية",
-    href: "/banners",
+    href: "/admin/banners",
     icon: ImageIcon,
   },
   {
     title: "إدارة الطلبات",
-    href: "/orders",
+    href: "/admin/orders",
     icon: ShoppingBag,
     badge: "جديد",
   },
   {
     title: "إعدادات الشحن والتوصيل",
-    href: "/shipping",
+    href: "/admin/shipping",
     icon: Truck,
   },
 ];
@@ -97,7 +97,9 @@ export default function AdminLayout({
     } catch (e) {
       console.error("Logout error:", e);
     }
-    router.push("/login");
+    const isDash =
+      typeof window !== "undefined" && window.location.host.startsWith("dash.");
+    router.push(isDash ? "/login" : "/admin/login");
     router.refresh();
   };
 
@@ -173,13 +175,14 @@ export default function AdminLayout({
         <nav className="flex-1 overflow-y-auto p-3.5 space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const cleanHref = item.href.replace(/^\/admin/, "") || "/";
             const isActive =
-              item.href === "/"
+              item.href === "/admin"
                 ? pathname === "/" || pathname === "/admin"
                 : pathname === item.href ||
-                  pathname === `/admin${item.href}` ||
+                  pathname === cleanHref ||
                   pathname.startsWith(`${item.href}/`) ||
-                  pathname.startsWith(`/admin${item.href}/`);
+                  pathname.startsWith(`${cleanHref}/`);
 
             return (
               <Link
@@ -213,12 +216,8 @@ export default function AdminLayout({
 
         {/* Quick View Public Store */}
         <div className="p-3 border-t border-slate-800/80">
-          <a
-            href={
-              typeof window !== "undefined" && window.location.host.startsWith("dash.")
-                ? `${window.location.protocol}//${window.location.host.replace(/^dash\./, "")}`
-                : "/"
-            }
+          <Link
+            href="/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-between w-full p-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors border border-slate-700/60"
@@ -228,7 +227,7 @@ export default function AdminLayout({
               <span>معاينة واجهة المتجر</span>
             </div>
             <ChevronLeft className="w-3.5 h-3.5 text-slate-500" />
-          </a>
+          </Link>
         </div>
 
         {/* User Profile & Logout */}

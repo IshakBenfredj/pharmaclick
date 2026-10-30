@@ -4,8 +4,9 @@ import { Footer } from "@/components/layout/Footer";
 import { OffersClientView } from "@/components/offers/OffersClientView";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models";
-import { MOCK_PRODUCTS } from "@/lib/data/mockData";
 import { ProductData } from "@/components/ui/ProductCard";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "العروض والتخفيضات الحصرية | PharmaClick",
@@ -58,44 +59,12 @@ export default async function OffersPage() {
             p.category?.nameAr ||
             (typeof p.category === "string" ? p.category : "مستحضرات معتمدة"),
           inStock: p.inStock ?? true,
-          sizeOrVolume: p.shortDescription || p.sizeOrVolume || "",
+          sizeOrVolume: p.sizeOrVolume || "",
           rating: p.rating ?? 4.8,
         }));
       }
     } catch (err) {
       console.error("Error fetching offers from MongoDB:", err);
-    }
-  }
-
-  // 2. دمج أو استكمال بالعروض التجريبية المعتمدة لضمان صفحة غنية دائماً
-  const mockDiscounted = MOCK_PRODUCTS.filter(
-    (p) =>
-      (p.discountPercentage && p.discountPercentage > 0) ||
-      (p.originalPrice && p.originalPrice > p.price)
-  );
-
-  for (const mp of mockDiscounted) {
-    const alreadyExists = offerProducts.some(
-      (item) => item.slug === mp.slug || item._id === mp._id
-    );
-    if (!alreadyExists) {
-      offerProducts.push({
-        _id: mp._id,
-        name: mp.name,
-        nameAr: mp.nameAr || mp.name,
-        nameFr: mp.nameFr || "",
-        nameEn: mp.nameEn || "",
-        slug: mp.slug,
-        brand: mp.brand,
-        price: mp.price,
-        originalPrice: mp.originalPrice,
-        discountPercentage: mp.discountPercentage,
-        image: mp.images?.[0]?.url || "/images/default-prod.webp",
-        category: mp.category,
-        inStock: mp.inStock,
-        sizeOrVolume: mp.sizeOrVolume,
-        rating: mp.rating,
-      });
     }
   }
 

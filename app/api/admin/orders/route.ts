@@ -4,81 +4,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Order } from '@/models';
 
 // Fallback in-memory store for development/demo
-let inMemoryOrdersList: any[] = [
-  {
-    _id: 'ord_1',
-    orderNumber: 'ORD-2026-948123',
-    customer: {
-      fullName: 'أحمد بن علي',
-      phone: '0550123456',
-      alternativePhone: '0770987654',
-    },
-    shippingAddress: {
-      wilayaName: 'الجزائر العاصمة',
-      wilayaCode: 16,
-      commune: 'دالي إبراهيم',
-      streetAddress: 'حي 500 مسكن، عمارة 4، شقة 12',
-      deliveryType: 'home',
-    },
-    subtotal: 11800,
-    shippingFee: 600,
-    totalAmount: 12400,
-    status: 'pending',
-    createdAt: new Date().toISOString(),
-    customerNotes: 'يرجى الاتصال قبل الوصول بنصف ساعة',
-    items: [
-      { productName: 'سيروم حمض الهيالورونيك المرطب Hyalu B5', selectedVariant: '30 مل', quantity: 2, unitPrice: 3800 },
-      { productName: 'جل منظف للبشرة الدهنية Effaclar Purifying', selectedVariant: '200 مل', quantity: 1, unitPrice: 4200 },
-    ],
-  },
-  {
-    _id: 'ord_2',
-    orderNumber: 'ORD-2026-948122',
-    customer: {
-      fullName: 'فاطمة الزهراء قاسمي',
-      phone: '0661987654',
-    },
-    shippingAddress: {
-      wilayaName: 'وهران',
-      wilayaCode: 31,
-      commune: 'وهران وسط',
-      deliveryType: 'desk',
-    },
-    subtotal: 7200,
-    shippingFee: 400,
-    totalAmount: 7600,
-    status: 'processing',
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    items: [
-      { productName: 'كريم مهدئ ومصلح للبشرة Cicaplast Baume B5+', selectedVariant: '40 مل', quantity: 3, unitPrice: 2400 },
-    ],
-  },
-  {
-    _id: 'ord_3',
-    orderNumber: 'ORD-2026-948121',
-    customer: {
-      fullName: 'محمد لمين بوزيد',
-      phone: '0772345678',
-    },
-    shippingAddress: {
-      wilayaName: 'قسنطينة',
-      wilayaCode: 25,
-      commune: 'الخروب',
-      streetAddress: 'حي الزيادية فيلا 18',
-      deliveryType: 'home',
-    },
-    subtotal: 17600,
-    shippingFee: 600,
-    totalAmount: 18200,
-    status: 'shipped',
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    items: [
-      { productName: 'واقي شمس سائل حماية قصوى Oil Control SPF50+', selectedVariant: '50 مل', quantity: 2, unitPrice: 2950 },
-      { productName: 'جهاز قياس نسبة السكر الفوري Accu-Chek', selectedVariant: 'طقم متكامل', quantity: 1, unitPrice: 4900 },
-      { productName: 'سيروم فيتامين سي النقي C10', selectedVariant: '30 مل', quantity: 1, unitPrice: 6800 },
-    ],
-  },
-];
+let inMemoryOrdersList: any[] = [];
 
 export async function GET(req: NextRequest) {
   try {
@@ -88,31 +14,6 @@ export async function GET(req: NextRequest) {
 
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-      const count = await Order.countDocuments();
-      if (count === 0) {
-        // Seed default orders to DB
-        for (const o of inMemoryOrdersList) {
-          await Order.create({
-            orderNumber: o.orderNumber,
-            customer: o.customer,
-            pickupMethod: 'delivery',
-            shippingAddress: o.shippingAddress,
-            subtotal: o.subtotal,
-            shippingFee: o.shippingFee,
-            totalAmount: o.totalAmount,
-            status: o.status,
-            customerNotes: o.customerNotes,
-            items: (o.items || []).map((it: any) => ({
-              product: new mongoose.Types.ObjectId(),
-              productName: it.productName,
-              selectedVariant: it.selectedVariant,
-              quantity: it.quantity,
-              unitPrice: it.unitPrice,
-              totalPrice: it.unitPrice * it.quantity,
-            })),
-          });
-        }
-      }
 
       const query: Record<string, any> = {};
       if (status && status !== 'all') {

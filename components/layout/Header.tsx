@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,7 +21,6 @@ import {
 } from "lucide-react";
 import { Logo } from "../ui/Logo";
 import { Button } from "../ui/Button";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "@/lib/data/mockData";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -43,18 +43,20 @@ interface CategoryNavItem {
 function NavigationPills() {
   const pathname = usePathname();
   const { t, getLocalized, direction } = useLanguage();
-  const [openDropdownSlug, setOpenDropdownSlug] = useState<string | null>(null);
+  const [activeDropdown, setActiveDropdown] = useState<{
+    category: CategoryNavItem;
+    rect: DOMRect;
+  } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const leaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const ChevronNext = direction === "rtl" ? ChevronLeft : ChevronRight;
   const ArrowNext = direction === "rtl" ? "←" : "→";
-  const [topCategories, setTopCategories] = useState<CategoryNavItem[]>(() =>
-    MOCK_CATEGORIES.slice(0, 5).map((c) => ({
-      _id: c._id,
-      nameAr: c.nameAr,
-      nameFr: c.nameFr,
-      slug: c.slug,
-      subCategories: c.subCategories,
-    })),
-  );
+  const [topCategories, setTopCategories] = useState<CategoryNavItem[]>([]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -64,8 +66,7 @@ function NavigationPills() {
         if (
           isMounted &&
           data.success &&
-          Array.isArray(data.categories) &&
-          data.categories.length > 0
+          Array.isArray(data.categories)
         ) {
           setTopCategories(data.categories);
         }
@@ -79,206 +80,313 @@ function NavigationPills() {
     };
   }, []);
 
-  // إغلاق القائمة المنسدلة عند النقر في أي مكان آخر
+  // إغلاق القائمة المنسدلة عند التمرير أو النقر في أي مكان خارجها
   useEffect(() => {
-    const handleDocClick = () => setOpenDropdownSlug(null);
-    document.addEventListener("click", handleDocClick);
-    return () => document.removeEventListener("click", handleDocClick);
+    const handleClose = () => {
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+      setActiveDropdown(null);
+    };
+    window.addEventListener("scroll", handleClose, { passive: true });
+    window.addEventListener("resize", handleClose);
+    document.addEventListener("click", handleClose);
+    return () => {
+      window.removeEventListener("scroll", handleClose);
+      window.removeEventListener("resize", handleClose);
+      document.removeEventListener("click", handleClose);
+    };
   }, []);
 
+  const handlePillEnter = (cat: CategoryNavItem, el: HTMLElement) => {
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    const rect = el.getBoundingClientRect();
+    setActiveDropdown({ category: cat, rect });
+  };
+
+  const handlePillLeave = () => {
+    leaveTimerRef.current = setTimeout(() => {
+      setActiveDropdown(null);
+    }, 220);
+  };
+
+  const handleDropdownEnter = () => {
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+  };
+
+  const handleDropdownLeave = () => {
+    leaveTimerRef.current = setTimeout(() => {
+      setActiveDropdown(null);
+    }, 220);
+  };
+
+  const getDropdownStyle = (): React.CSSProperties => {
+    if (!activeDropdown) return { display: "none" };
+    const { rect } = activeDropdown;
+    const style: React.CSSProperties = {
+      position: "fixed",
+      top: `${rect.bottom + 4}px`,
+      zIndex: 99999,
+    };
+
+    if (direction === "rtl") {
+      const rightOffset = window.innerWidth - rect.right;
+      style.right = `${Math.max(16, Math.min(rightOffset, window.innerWidth - 300))}px`;
+    } else {
+      const maxLeft = Math.max(16, window.innerWidth - 300);
+      style.left = `${Math.min(Math.max(16, rect.left), maxLeft)}px`;
+    }
+
+    return style;
+  };
+
   return (
-    <div className="flex items-center gap-1 sm:gap-1.5 overflow-visible py-0.5 whitespace-nowrap">
-      {/* 1. الرئيسية */}
-      <Link
-        href="/"
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold ${
-          pathname === "/"
-            ? "bg-brand-teal text-white shadow-xs"
-            : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-        }`}
+    <>
+      <div
+        onScroll={() => {
+          if (activeDropdown) setActiveDropdown(null);
+        }}
+        className="flex items-center gap-1 sm:gap-1.5 py-0.5 whitespace-nowrap"
       >
-        <span>{t("home")}</span>
-      </Link>
+        {/* 1. الرئيسية */}
+        <Link
+          href="/"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
+            pathname === "/"
+              ? "bg-brand-teal text-white shadow-xs"
+              : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
+          }`}
+        >
+          <span>{t("home")}</span>
+        </Link>
 
-      {/* 2. كل المنتجات */}
-      <Link
-        href="/products"
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold ${
-          pathname === "/products"
-            ? "bg-brand-teal text-white shadow-xs"
-            : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-        }`}
-      >
-        <span>{t("allProducts")}</span>
-      </Link>
+        {/* 2. كل المنتجات */}
+        <Link
+          href="/products"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
+            pathname === "/products"
+              ? "bg-brand-teal text-white shadow-xs"
+              : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
+          }`}
+        >
+          <span>{t("allProducts")}</span>
+        </Link>
 
-      {/* 3. كافة التصنيفات */}
-      <Link
-        href="/categories"
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold ${
-          pathname === "/categories"
-            ? "bg-brand-teal text-white shadow-xs"
-            : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-        }`}
-      >
-        <span>{t("allCategories")}</span>
-      </Link>
+        {/* 3. كافة التصنيفات */}
+        <Link
+          href="/categories"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
+            pathname === "/categories"
+              ? "bg-brand-teal text-white shadow-xs"
+              : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
+          }`}
+        >
+          <span>{t("allCategories")}</span>
+        </Link>
 
-      {/* 4. الماركات المعتمدة */}
-      <Link
-        href="/brands"
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold ${
-          pathname === "/brands"
-            ? "bg-brand-teal text-white shadow-xs"
-            : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-        }`}
-      >
-        <span>{t("certifiedBrands")}</span>
-      </Link>
+        {/* 4. الماركات المعتمدة */}
+        <Link
+          href="/brands"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
+            pathname === "/brands"
+              ? "bg-brand-teal text-white shadow-xs"
+              : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
+          }`}
+        >
+          <span>{t("certifiedBrands")}</span>
+        </Link>
 
-      {/* 5. العروض والتخفيضات */}
-      <Link
-        href="/offers"
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold ${
-          pathname === "/offers"
-            ? "bg-brand-teal text-white shadow-xs"
-            : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-        }`}
-      >
-        <span>{t("offersAndDiscounts")}</span>
-        <span className="bg-brand-green text-white text-[9px] font-black px-1.5 py-0.5 rounded-full tracking-wider">
-          {t("discount")}
-        </span>
-      </Link>
+        {/* 5. العروض والتخفيضات */}
+        <Link
+          href="/offers"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
+            pathname === "/offers"
+              ? "bg-brand-teal text-white shadow-xs"
+              : "text-slate-600 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
+          }`}
+        >
+          <span>{t("offersAndDiscounts")}</span>
+          <span className="bg-brand-green text-white text-[9px] font-black px-1.5 py-0.5 rounded-full tracking-wider">
+            {t("discount")}
+          </span>
+        </Link>
 
-      {/* 6. أشهر الفئات من قاعدة البيانات مع القوائم المنسدلة عند التحويم */}
-      {topCategories.map((cat) => {
-        const hasSubs =
-          Array.isArray(cat.subCategories) && cat.subCategories.length > 0;
-        const isActive =
-          pathname === `/category/${cat.slug}` ||
-          pathname.startsWith(`/category/${cat.slug}?`);
-        const isOpen = openDropdownSlug === cat.slug;
+        {/* 6. أشهر الفئات مع القوائم المنسدلة عند التحويم عبر Portal */}
+        {topCategories.map((cat) => {
+          const hasSubs =
+            Array.isArray(cat.subCategories) && cat.subCategories.length > 0;
+          const isActive =
+            pathname === `/category/${cat.slug}` ||
+            pathname.startsWith(`/category/${cat.slug}?`);
+          const isHovered = activeDropdown?.category.slug === cat.slug;
 
-        return (
-          <div
-            key={cat.slug}
-            className="relative group"
-            onMouseEnter={() => setOpenDropdownSlug(cat.slug)}
-            onMouseLeave={() => setOpenDropdownSlug(null)}
-          >
+          return (
             <div
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap text-xs font-bold ${
-                isActive
-                  ? "bg-brand-teal text-white shadow-xs"
-                  : "text-slate-700 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
-              }`}
+              key={cat.slug}
+              className="shrink-0"
+              onMouseEnter={(e) => {
+                if (hasSubs) handlePillEnter(cat, e.currentTarget);
+              }}
+              onMouseLeave={() => {
+                if (hasSubs) handlePillLeave();
+              }}
             >
-              <Link
-                href={`/category/${cat.slug}`}
-                className="cursor-pointer hover:underline"
-              >
-                {getLocalized(cat, "name") || cat.nameAr}
-              </Link>
-              {hasSubs && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setOpenDropdownSlug((prev) =>
-                      prev === cat.slug ? null : cat.slug,
-                    );
-                  }}
-                  className={`p-0.5 rounded-full hover:bg-slate-100/60 transition-colors cursor-pointer ${
-                    isActive
-                      ? "text-white"
-                      : "text-slate-400 hover:text-brand-deep"
-                  }`}
-                  aria-label={`تصفح أقسام ${getLocalized(cat, "name") || cat.nameAr}`}
-                >
-                  <ChevronDown
-                    className={`w-3 h-3 transition-transform duration-200 shrink-0 ${
-                      isOpen ? "rotate-180" : "group-hover:rotate-180"
-                    }`}
-                  />
-                </button>
-              )}
-            </div>
-
-            {/* القائمة المنسدلة للفئات الفرعية (Hover & Toggle Dropdown) */}
-            {hasSubs && (
               <div
-                className={`absolute top-full rtl:right-0 ltr:left-0 pt-1.5 transition-all duration-200 z-50 ${
-                  isOpen
-                    ? "opacity-100 translate-y-0 pointer-events-auto"
-                    : "opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto"
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap text-xs font-bold ${
+                  isActive
+                    ? "bg-brand-teal text-white shadow-xs"
+                    : "text-slate-700 hover:text-brand-deep hover:bg-white border border-transparent hover:border-slate-200/80"
                 }`}
               >
-                <div className="bg-white rounded-2xl shadow-xl border border-slate-100/90 p-3 min-w-67.5 text-start">
-                  {/* ترويسة القائمة المنسدلة ورابط جلب كافة المنتجات */}
-                  <div className="px-2.5 py-1.5 border-b border-slate-100/80 mb-2 flex items-center justify-between">
-                    <span className="text-[11px] font-black text-slate-400">
-                      {getLocalized(cat, "name") || cat.nameAr}
-                    </span>
-                    <Link
-                      href={`/category/${cat.slug}`}
-                      className="text-[11px] font-bold text-brand-teal hover:text-brand-deep hover:underline"
-                    >
-                      {t("viewAllResults")} {ArrowNext}
-                    </Link>
-                  </div>
-
-                  {/* قائمة الفئات الفرعية بالصور والعناوين */}
-                  <div className="space-y-1">
-                    {cat.subCategories!.map((sub, sIdx) => {
-                      const subName = getLocalized(sub, "name") || sub.nameAr;
-                      return (
-                        <Link
-                          key={sIdx}
-                          href={`/category/${cat.slug}?sub=${sub.slug}`}
-                          className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 transition-colors group/item"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            {sub.image ? (
-                              <img
-                                src={sub.image}
-                                alt={subName}
-                                className="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0"
-                              />
-                            ) : (
-                              <div className="w-8 h-8 rounded-lg bg-teal-50 text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">
-                                {subName.charAt(0)}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <span className="block text-xs font-bold text-slate-700 group-hover/item:text-brand-deep truncate">
-                                {subName}
-                              </span>
-                            </div>
-                          </div>
-                          <ChevronNext className="w-3.5 h-3.5 text-slate-300 group-hover/item:text-brand-teal transition-transform shrink-0" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
+                <Link
+                  href={`/category/${cat.slug}`}
+                  className="cursor-pointer hover:underline"
+                >
+                  {getLocalized(cat, "name") || cat.nameAr}
+                </Link>
+                {hasSubs && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (isHovered) {
+                        setActiveDropdown(null);
+                      } else {
+                        handlePillEnter(
+                          cat,
+                          e.currentTarget.parentElement || e.currentTarget,
+                        );
+                      }
+                    }}
+                    className={`p-0.5 rounded-full hover:bg-slate-100/60 transition-colors cursor-pointer ${
+                      isActive
+                        ? "text-white"
+                        : "text-slate-400 hover:text-brand-deep"
+                    }`}
+                    aria-label={`تصفح أقسام ${getLocalized(cat, "name") || cat.nameAr}`}
+                  >
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform duration-200 shrink-0 ${
+                        isHovered ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
               </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* القائمة المنسدلة للأقسام الفرعية عبر Portal لمنع أي قص أو تشوه في الشريط */}
+      {mounted &&
+        activeDropdown &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            style={getDropdownStyle()}
+            onMouseEnter={handleDropdownEnter}
+            onMouseLeave={handleDropdownLeave}
+            className="animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3 w-72 text-start">
+              {/* ترويسة القائمة المنسدلة ورابط جلب كافة المنتجات */}
+              <div className="px-2.5 py-1.5 border-b border-slate-100/80 mb-2 flex items-center justify-between">
+                <span className="text-[11px] font-black text-slate-400">
+                  {getLocalized(activeDropdown.category, "name") ||
+                    activeDropdown.category.nameAr}
+                </span>
+                <Link
+                  href={`/category/${activeDropdown.category.slug}`}
+                  onClick={() => setActiveDropdown(null)}
+                  className="text-[11px] font-bold text-brand-teal hover:text-brand-deep hover:underline"
+                >
+                  {t("viewAllResults")} {ArrowNext}
+                </Link>
+              </div>
+
+              {/* قائمة الفئات الفرعية بالصور والعناوين */}
+              <div className="space-y-1 max-h-72 overflow-y-auto">
+                {activeDropdown.category.subCategories?.map((sub, sIdx) => {
+                  const subName = getLocalized(sub, "name") || sub.nameAr;
+                  return (
+                    <Link
+                      key={sIdx}
+                      href={`/category/${activeDropdown.category.slug}?sub=${sub.slug}`}
+                      onClick={() => setActiveDropdown(null)}
+                      className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 transition-colors group/item"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {sub.image ? (
+                          <img
+                            src={sub.image}
+                            alt={subName}
+                            className="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-lg bg-teal-50 text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">
+                            {subName.charAt(0)}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-slate-700 group-hover/item:text-brand-deep truncate">
+                            {subName}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronNext className="w-3.5 h-3.5 text-slate-300 group-hover/item:text-brand-teal transition-transform shrink-0" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
 const HeaderContent: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [liveResults, setLiveResults] = useState<any[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCategories, setMobileCategories] = useState<CategoryNavItem[]>([]);
   const { totalItemsCount, openDrawer } = useCart();
   const { t, getLocalized, direction, language } = useLanguage();
   const ArrowNext = direction === "rtl" ? "←" : "→";
+
+  useEffect(() => {
+    fetch("/api/categories?topNav=true&limit=6")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.categories)) {
+          setMobileCategories(data.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setLiveResults([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetch(`/api/products?q=${encodeURIComponent(q)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.products)) {
+            setLiveResults(data.products);
+          } else {
+            setLiveResults([]);
+          }
+        })
+        .catch(() => setLiveResults([]));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // بحث فوري متجاوب
   const QUICK_SUGGESTIONS =
@@ -407,92 +515,59 @@ const HeaderContent: React.FC = () => {
                       <div className="p-3 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
                         <span>{t("liveSearchResults")}</span>
                         <span className="font-bold text-brand-teal">
-                          {
-                            MOCK_PRODUCTS.filter(
-                              (p) =>
-                                p.name.includes(searchQuery.trim()) ||
-                                p.brand
-                                  .toLowerCase()
-                                  .includes(searchQuery.toLowerCase()) ||
-                                p.category.includes(searchQuery.trim()),
-                            ).length
-                          }{" "}
-                          {t("productUnit")}
+                          {liveResults.length} {t("productUnit")}
                         </span>
                       </div>
 
                       <div className="divide-y divide-slate-50 max-h-80 overflow-y-auto">
-                        {MOCK_PRODUCTS.filter(
-                          (p) =>
-                            p.name.includes(searchQuery.trim()) ||
-                            p.brand
-                              .toLowerCase()
-                              .includes(searchQuery.toLowerCase()) ||
-                            p.category.includes(searchQuery.trim()),
-                        ).length > 0 ? (
-                          MOCK_PRODUCTS.filter(
-                            (p) =>
-                              p.name.includes(searchQuery.trim()) ||
-                              p.brand
-                                .toLowerCase()
-                                .includes(searchQuery.toLowerCase()) ||
-                              p.category.includes(searchQuery.trim()),
-                          )
-                            .slice(0, 5)
-                            .map((prod) => {
-                              const displayName =
-                                getLocalized(prod, "name") || prod.name;
-                              return (
-                                <Link
-                                  key={prod._id}
-                                  href={`/product/${prod.slug}`}
-                                  onClick={() => setIsSearchFocused(false)}
-                                  className="flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors"
-                                >
-                                  <img
-                                    src={prod.images[0]?.url}
-                                    alt={displayName}
-                                    className="w-12 h-12 rounded-lg object-cover border border-slate-100 bg-white shrink-0"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-[10px] font-bold text-brand-teal">
-                                        {prod.brand}
-                                      </span>
-                                      <span className="text-[10px] text-slate-400">
-                                        •{" "}
-                                        {(() => {
-                                          const catObj = MOCK_CATEGORIES.find(
-                                            (c) =>
-                                              c.nameAr === prod.category ||
-                                              c.slug === prod.category,
-                                          );
-                                          return catObj
-                                            ? getLocalized(catObj, "name") ||
-                                                catObj.nameAr
-                                            : prod.category;
-                                        })()}
-                                      </span>
-                                    </div>
-                                    <h4 className="text-xs font-bold text-slate-800 truncate">
-                                      {displayName}
-                                    </h4>
-                                    <div className="flex items-center gap-2 mt-0.5">
-                                      <span className="text-xs font-black text-brand-deep">
-                                        {prod.price.toLocaleString()}{" "}
+                        {liveResults.length > 0 ? (
+                          liveResults.slice(0, 5).map((prod) => {
+                            const displayName =
+                              getLocalized(prod, "name") || prod.name;
+                            return (
+                              <Link
+                                key={prod._id}
+                                href={`/product/${prod.slug}`}
+                                onClick={() => setIsSearchFocused(false)}
+                                className="flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors"
+                              >
+                                <img
+                                  src={
+                                    prod.images?.[0]?.url ||
+                                    prod.image ||
+                                    "/images/default-prod.webp"
+                                  }
+                                  alt={displayName}
+                                  className="w-12 h-12 rounded-lg object-cover border border-slate-100 bg-white shrink-0"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-bold text-brand-teal">
+                                      {prod.brand}
+                                    </span>
+                                    <span className="text-[10px] text-slate-400">
+                                      • {prod.category}
+                                    </span>
+                                  </div>
+                                  <h4 className="text-xs font-bold text-slate-800 truncate">
+                                    {displayName}
+                                  </h4>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="text-xs font-black text-brand-deep">
+                                      {prod.price.toLocaleString()}{" "}
+                                      {t("currency")}
+                                    </span>
+                                    {prod.originalPrice && (
+                                      <span className="text-[10px] text-slate-400 line-through">
+                                        {prod.originalPrice.toLocaleString()}{" "}
                                         {t("currency")}
                                       </span>
-                                      {prod.originalPrice && (
-                                        <span className="text-[10px] text-slate-400 line-through">
-                                          {prod.originalPrice.toLocaleString()}{" "}
-                                          {t("currency")}
-                                        </span>
-                                      )}
-                                    </div>
+                                    )}
                                   </div>
-                                </Link>
-                              );
-                            })
+                                </div>
+                              </Link>
+                            );
+                          })
                         ) : (
                           <div className="p-6 text-center">
                             <p className="text-xs text-slate-500 mb-2">
@@ -608,8 +683,8 @@ const HeaderContent: React.FC = () => {
 
       {/* 3. شريط كبسولات الأقسام (Pills Sub-Navigation Bar المستوحى حرفياً من المرجع بألوان PharmaClick) */}
       <nav className="border-t border-slate-100 bg-slate-50/70 hidden md:block relative z-30">
-        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between text-xs font-semibold gap-2">
-          <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar py-0.5">
+        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between text-xs font-semibold gap-3">
+          <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar py-0.5 scroll-smooth">
             <Suspense
               fallback={
                 <div className="h-8 w-80 bg-slate-100 rounded-full animate-pulse" />
@@ -619,7 +694,7 @@ const HeaderContent: React.FC = () => {
             </Suspense>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 ps-3">
+          <div className="flex items-center gap-3 shrink-0 ps-3 border-s border-slate-200/80">
             <Link
               href="/contact"
               className="flex items-center gap-1.5 text-brand-teal hover:text-brand-deep font-bold transition-colors whitespace-nowrap shrink-0"
@@ -640,34 +715,18 @@ const HeaderContent: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 pt-1">
-            <Link
-              href="/category/skincare"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2.5 bg-slate-50 rounded-xl hover:bg-teal-50 hover:text-brand-teal"
-            >
-              {t("heroQuickSkincare")}
-            </Link>
-            <Link
-              href="/category/sun-protection"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2.5 bg-slate-50 rounded-xl hover:bg-teal-50 hover:text-brand-teal"
-            >
-              {t("catSunProtection")}
-            </Link>
-            <Link
-              href="/category/vitamins"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2.5 bg-slate-50 rounded-xl hover:bg-teal-50 hover:text-brand-teal"
-            >
-              {t("heroQuickVitamins")}
-            </Link>
-            <Link
-              href="/category/haircare"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-2.5 bg-slate-50 rounded-xl hover:bg-teal-50 hover:text-brand-teal"
-            >
-              {t("heroQuickHaircare")}
-            </Link>
+            {mobileCategories.length > 0
+              ? mobileCategories.map((cat) => (
+                  <Link
+                    key={cat.slug}
+                    href={`/category/${cat.slug}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-slate-50 rounded-xl hover:bg-teal-50 hover:text-brand-teal truncate"
+                  >
+                    {getLocalized(cat, "name") || cat.nameAr}
+                  </Link>
+                ))
+              : null}
             <Link
               href="/categories"
               onClick={() => setMobileMenuOpen(false)}

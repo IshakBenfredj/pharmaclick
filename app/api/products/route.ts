@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, Category, Brand } from "@/models";
-import { MOCK_PRODUCTS } from "@/lib/data/mockData";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
@@ -123,7 +124,7 @@ export async function GET(req: NextRequest) {
             stockQuantity: p.stockQuantity ?? 10,
             rating: p.rating ?? 4.8,
             reviewsCount: p.reviewsCount ?? 12,
-            sizeOrVolume: p.shortDescription || p.sizeOrVolume || "",
+            sizeOrVolume: p.sizeOrVolume || "",
             isBestSeller: Boolean(p.orderCount && p.orderCount > 10),
             isFeatured: Boolean(p.isFeatured),
           }));
@@ -133,98 +134,10 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // 7. دمج مع MOCK_PRODUCTS للنتائج المطابقة كاحتياط
-    const qLower = query.toLowerCase();
-    const mockMatches = MOCK_PRODUCTS.filter((mp) => {
-      if (qLower) {
-        const matchesName =
-          mp.name.toLowerCase().includes(qLower) ||
-          (mp.nameAr && mp.nameAr.toLowerCase().includes(qLower)) ||
-          (mp.nameFr && mp.nameFr.toLowerCase().includes(qLower)) ||
-          (mp.nameEn && mp.nameEn.toLowerCase().includes(qLower)) ||
-          mp.slug.toLowerCase().includes(qLower);
-        const matchesBrand = mp.brand.toLowerCase().includes(qLower);
-        const matchesCategory = mp.category.toLowerCase().includes(qLower);
-        const matchesTags = mp.tags?.some((t) => t.toLowerCase().includes(qLower));
-
-        if (!matchesName && !matchesBrand && !matchesCategory && !matchesTags) {
-          return false;
-        }
-      }
-
-      if (category && category !== "all") {
-        if (mp.categorySlug !== category && mp.subCategorySlug !== category) {
-          return false;
-        }
-      }
-
-      if (brand && brand !== "all") {
-        if (mp.brandId !== brand && mp.brand.toLowerCase() !== brand.toLowerCase()) {
-          return false;
-        }
-      }
-
-      if (onlyInStock && !mp.inStock) {
-        return false;
-      }
-
-      if (maxPrice > 0 && mp.price > maxPrice) {
-        return false;
-      }
-
-      return true;
-    }).map((mp) => ({
-      _id: mp._id,
-      name: mp.name,
-      nameAr: mp.nameAr || mp.name,
-      nameFr: mp.nameFr || "",
-      nameEn: mp.nameEn || "",
-      slug: mp.slug,
-      brand: mp.brand,
-      brandId: mp.brandId,
-      price: mp.price,
-      originalPrice: mp.originalPrice,
-      discountPercentage: mp.discountPercentage,
-      image: mp.images?.[0]?.url || "/images/default-prod.webp",
-      images: mp.images || [],
-      category: mp.category,
-      categorySlug: mp.categorySlug,
-      subCategory: mp.subCategory,
-      subCategorySlug: mp.subCategorySlug,
-      inStock: mp.inStock,
-      stockQuantity: mp.stockQuantity,
-      rating: mp.rating,
-      reviewsCount: mp.reviewsCount,
-      sizeOrVolume: mp.sizeOrVolume,
-      isBestSeller: mp.isBestSeller,
-      isFeatured: mp.isFeatured,
-    }));
-
-    // دمج فريد بدون تكرار
-    const finalProducts = [...dbProductsList];
-    for (const mp of mockMatches) {
-      if (!finalProducts.some((p) => p.slug === mp.slug || p._id === mp._id)) {
-        finalProducts.push(mp);
-      }
-    }
-
-    // فرز القائمة النهائية
-    if (sortBy === "price_asc") {
-      finalProducts.sort((a, b) => a.price - b.price);
-    } else if (sortBy === "price_desc") {
-      finalProducts.sort((a, b) => b.price - a.price);
-    } else if (sortBy === "discount") {
-      finalProducts.sort(
-        (a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0)
-      );
-    } else if (sortBy === "popular") {
-      finalProducts.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    }
-
     return NextResponse.json({
       success: true,
-      count: finalProducts.length,
-      products: finalProducts,
+      count: dbProductsList.length,
+      products: dbProductsList,
     });
   } catch (error: any) {
     console.error("API /api/products error:", error);

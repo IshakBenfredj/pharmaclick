@@ -1,7 +1,6 @@
 import { MetadataRoute } from "next";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, Category, Brand } from "@/models";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES, MOCK_BRANDS } from "@/lib/data/mockData";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pharmaclick.dz";
@@ -97,25 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 3. استكمال بالأصول التجريبية المعتمدة
-  MOCK_CATEGORIES.forEach((c) => {
-    if (!categorySlugs.has(c.slug)) categorySlugs.set(c.slug, now);
-    if (c.subCategories) {
-      c.subCategories.forEach((s) => {
-        if (!categorySlugs.has(s.slug)) categorySlugs.set(s.slug, now);
-      });
-    }
-  });
-
-  MOCK_PRODUCTS.forEach((p) => {
-    if (!productSlugs.has(p.slug)) productSlugs.set(p.slug, now);
-  });
-
-  MOCK_BRANDS.forEach((b) => {
-    if (!brandSlugs.has(b.slug)) brandSlugs.set(b.slug, now);
-  });
-
-  // 4. تحويل المعرفات إلى عناصر خريطة الموقع
+  // 3. تحويل المعرفات إلى عناصر خريطة الموقع
   const categoryEntries: MetadataRoute.Sitemap = Array.from(categorySlugs.entries()).map(
     ([slug, lastModified]) => ({
       url: `${baseUrl}/category/${slug}`,

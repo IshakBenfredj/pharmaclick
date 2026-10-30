@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -45,179 +45,66 @@ import { BannerCarousel } from "@/components/home/BannerCarousel";
 import { DynamicMarketingSections } from "@/components/home/DynamicMarketingSections";
 import { useLanguage } from "@/context/LanguageContext";
 
-// منتجات تجريبية واقعية للسوق الجزائري
-const BEST_SELLERS: ProductData[] = [
+const HERO_CATEGORY_STYLES = [
   {
-    _id: "1",
-    name: "سيروم حمض الهيالورونيك المرطب المركز B5 للبشرة الحساسة",
-    nameAr: "سيروم حمض الهيالورونيك المرطب المركز B5 للبشرة الحساسة",
-    nameFr: "Sérum Hydratant Concentré Hyalu B5 Peaux Sensibles",
-    nameEn: "Hyalu B5 Pure Hyaluronic Acid Hydrating Serum for Sensitive Skin",
-    brand: "La Roche-Posay",
-    price: 3800,
-    originalPrice: 4500,
-    discountPercentage: 15,
-    image:
-      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500&auto=format&fit=crop&q=80",
-    category: "skincare",
-    inStock: true,
-    sizeOrVolume: "30 مل",
+    bg: "bg-teal-50/70 hover:bg-brand-teal hover:text-white text-brand-teal border-teal-100/70",
   },
   {
-    _id: "2",
-    name: "واقي شمس سائل حماية قصوى Oil Control SPF50+ خالي من اللمعان",
-    nameAr: "واقي شمس سائل حماية قصوى Oil Control SPF50+ خالي من اللمعان",
-    nameFr: "Fluide Solaire Oil Control SPF50+ Anti-Brillance",
-    nameEn: "Sun Gel-Cream Oil Control SPF50+ Dry Touch",
-    brand: "Eucerin",
-    price: 2950,
-    originalPrice: 3500,
-    discountPercentage: 16,
-    image:
-      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&auto=format&fit=crop&q=80",
-    category: "sunscreen",
-    inStock: true,
-    sizeOrVolume: "50 مل",
+    bg: "bg-emerald-50/70 hover:bg-brand-green hover:text-white text-brand-green border-emerald-100/70",
   },
   {
-    _id: "3",
-    name: "جل منظف رغوي منقي للبشرة العادية إلى الدهنية مع السيراميد",
-    nameAr: "جل منظف رغوي منقي للبشرة العادية إلى الدهنية مع السيراميد",
-    nameFr: "Gel Moussant Nettoyant Peaux Normales à Grasses aux Céramides",
-    nameEn: "Foaming Facial Cleanser for Normal to Oily Skin with Ceramides",
-    brand: "CeraVe",
-    price: 2600,
-    image:
-      "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&auto=format&fit=crop&q=80",
-    category: "skincare",
-    inStock: true,
-    sizeOrVolume: "236 مل",
-  },
-  {
-    _id: "4",
-    name: "جهاز قياس نسبة السكر في الدم الفوري مع 50 شريط اختبار",
-    nameAr: "جهاز قياس نسبة السكر في الدم الفوري مع 50 شريط اختبار",
-    nameFr: "Lecteur de Glycémie Instantané avec 50 Bandelettes",
-    nameEn: "Blood Glucose Monitoring System with 50 Test Strips",
-    brand: "Accu-Chek Active",
-    price: 4900,
-    originalPrice: 5800,
-    discountPercentage: 15,
-    image:
-      "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=500&auto=format&fit=crop&q=80",
-    category: "devices",
-    inStock: true,
-    sizeOrVolume: "طقم متكامل",
-  },
-  {
-    _id: "5",
-    name: "كبسولات أوميغا 3 عالية التركيز 1000 ملغ لصحة القلب والدماغ",
-    nameAr: "كبسولات أوميغا 3 عالية التركيز 1000 ملغ لصحة القلب والدماغ",
-    nameFr: "Gélules d'Oméga 3 Haute Concentration 1000 mg",
-    nameEn: "High Potency Omega 3 Fish Oil 1000mg Capsules",
-    brand: "PharmAlliance",
-    price: 2200,
-    originalPrice: 2650,
-    discountPercentage: 17,
-    image:
-      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&auto=format&fit=crop&q=80",
-    category: "vitamins",
-    inStock: true,
-    sizeOrVolume: "60 كبسولة",
-  },
-  {
-    _id: "6",
-    name: "شامبو مقوي مضاد لتساقط الشعر بالبيوتين وأمينيكسيل",
-    nameAr: "شامبو مقوي مضاد لتساقط الشعر بالبيوتين وأمينيكسيل",
-    nameFr: "Shampooing Stimulant Anti-Chute aux Céramides et Aminexil",
-    nameEn: "Stimulating Anti-Hair Loss Strengthening Shampoo",
-    brand: "Vichy Dercos",
-    price: 3200,
-    image:
-      "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=500&auto=format&fit=crop&q=80",
-    category: "haircare",
-    inStock: true,
-    sizeOrVolume: "200 مل",
+    bg: "bg-sky-50/70 hover:bg-brand-deep hover:text-white text-brand-deep border-sky-100/70",
   },
 ];
 
-const CATEGORIES = [
-  {
-    id: "skincare",
-    name: "العناية بالبشرة",
-    nameAr: "العناية بالبشرة",
-    nameFr: "Soins de la peau",
-    nameEn: "Skincare",
-    countNum: 180,
-    image:
-      "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "sun-protection",
-    name: "واقيات الشمس",
-    nameAr: "واقيات الشمس",
-    nameFr: "Protections Solaires",
-    nameEn: "Sun Protection",
-    countNum: 85,
-    image:
-      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "vitamins",
-    name: "الفيتامينات والمكملات",
-    nameAr: "الفيتامينات والمكملات",
-    nameFr: "Vitamines & Compléments",
-    nameEn: "Vitamins & Supplements",
-    countNum: 95,
-    image:
-      "https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "haircare",
-    name: "العناية بالشعر",
-    nameAr: "العناية بالشعر",
-    nameFr: "Soins Capillaires",
-    nameEn: "Haircare",
-    countNum: 110,
-    image:
-      "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "baby",
-    name: "الأم والرضيع",
-    nameAr: "الأم والرضيع",
-    nameFr: "Maman & Bébé",
-    nameEn: "Mother & Baby",
-    countNum: 75,
-    image:
-      "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "devices",
-    name: "الأجهزة والمستلزمات",
-    nameAr: "الأجهزة والمستلزمات",
-    nameFr: "Appareils & Matériel",
-    nameEn: "Health Devices",
-    countNum: 40,
-    image:
-      "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=350&auto=format&fit=crop&q=80",
-  },
-  {
-    id: "daily",
-    name: "العناية اليومية والشخصية",
-    nameAr: "العناية اليومية والشخصية",
-    nameFr: "Hygiène & Soins",
-    nameEn: "Daily Care",
-    countNum: 130,
-    image:
-      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=350&auto=format&fit=crop&q=80",
-  },
-];
+const getCategoryIconComponent = (cat: any) => {
+  const iconName = cat?.icon || "";
+  if (iconName === "Droplets") return Droplets;
+  if (iconName === "Scissors") return Scissors;
+  if (iconName === "Heart" || iconName === "HeartPulse") return HeartPulse;
+  if (iconName === "ShieldCheck" || iconName === "Sun") return ShieldCheck;
+  if (iconName === "Baby") return Baby;
+  if (iconName === "Pill") return Pill;
+  if (iconName === "Activity") return Activity;
+
+  // Smart heuristic based on slug / names
+  const text = `${cat?.slug || ""} ${cat?.nameAr || ""} ${cat?.nameFr || ""} ${cat?.nameEn || ""}`.toLowerCase();
+  if (text.includes("skin") || text.includes("بشرة") || text.includes("visage")) return Droplets;
+  if (text.includes("hair") || text.includes("شعر") || text.includes("capillaire")) return Scissors;
+  if (text.includes("sun") || text.includes("شمس") || text.includes("solaire")) return ShieldCheck;
+  if (text.includes("vitamin") || text.includes("فيتامين") || text.includes("supplement") || text.includes("مكمل")) return HeartPulse;
+  if (text.includes("baby") || text.includes("طفل") || text.includes("maternité") || text.includes("أم")) return Baby;
+  if (text.includes("body") || text.includes("جسم") || text.includes("corps") || text.includes("hygiène") || text.includes("نظافة")) return Heart;
+
+  return ShoppingBag;
+};
 
 export default function HomePage() {
   const { t, getLocalized, direction } = useLanguage();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [bestSellers, setBestSellers] = useState<ProductData[]>([]);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.categories)) {
+          setCategories(data.categories);
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/products?sortBy=popular")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products)) {
+          setBestSellers(data.products.slice(0, 6));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,38 +279,53 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    {/* شريط الفئات العائمة السريعة أسفل الصورة مباشرة */}
-                    <div className="p-3 bg-white/95 backdrop-blur-md border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
-                      <Link
-                        href="/category/skincare"
-                        className="p-2.5 rounded-xl bg-teal-50/70 hover:bg-brand-teal hover:text-white text-brand-teal font-extrabold transition-all flex flex-col items-center gap-1 border border-teal-100/70 shadow-2xs group/btn"
+                    {/* شريط الفئات العائمة السريعة أسفل الصورة مباشرة (ديناميكي من قاعدة البيانات) */}
+                    {categories.length > 0 ? (
+                      <div
+                        className={`p-3 bg-white/95 backdrop-blur-md border-t border-slate-100 grid ${
+                          categories.length === 1
+                            ? "grid-cols-1"
+                            : categories.length === 2
+                            ? "grid-cols-2"
+                            : "grid-cols-3"
+                        } gap-2 text-center text-xs`}
                       >
-                        <Droplets className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                        <span className="text-[11px]">
-                          {t("heroQuickSkincare")}
-                        </span>
-                      </Link>
-
-                      <Link
-                        href="/category/haircare"
-                        className="p-2.5 rounded-xl bg-emerald-50/70 hover:bg-brand-green hover:text-white text-brand-green font-extrabold transition-all flex flex-col items-center gap-1 border border-emerald-100/70 shadow-2xs group/btn"
-                      >
-                        <Scissors className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                        <span className="text-[11px]">
-                          {t("heroQuickHaircare")}
-                        </span>
-                      </Link>
-
-                      <Link
-                        href="/category/vitamins"
-                        className="p-2.5 rounded-xl bg-sky-50/70 hover:bg-brand-deep hover:text-white text-brand-deep font-extrabold transition-all flex flex-col items-center gap-1 border border-sky-100/70 shadow-2xs group/btn"
-                      >
-                        <HeartPulse className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                        <span className="text-[11px]">
-                          {t("heroQuickVitamins")}
-                        </span>
-                      </Link>
-                    </div>
+                        {categories.slice(0, 3).map((cat, idx) => {
+                          const style =
+                            HERO_CATEGORY_STYLES[
+                              idx % HERO_CATEGORY_STYLES.length
+                            ];
+                          const Icon = getCategoryIconComponent(cat);
+                          const catName =
+                            getLocalized(cat, "name") || cat.nameAr;
+                          return (
+                            <Link
+                              key={cat._id || cat.slug || idx}
+                              href={`/category/${cat.slug}`}
+                              title={catName}
+                              className={`p-2.5 rounded-xl ${style.bg} font-extrabold transition-all flex flex-col items-center gap-1 border shadow-2xs group/btn min-w-0`}
+                            >
+                              <Icon className="w-4 h-4 group-hover/btn:scale-110 transition-transform shrink-0" />
+                              <span className="text-[11px] truncate max-w-full block">
+                                {catName}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-white/95 backdrop-blur-md border-t border-slate-100 text-center text-xs">
+                        <Link
+                          href="/categories"
+                          className="p-2.5 rounded-xl bg-teal-50/70 hover:bg-brand-teal hover:text-white text-brand-teal font-extrabold transition-all flex items-center justify-center gap-2 border border-teal-100/70 shadow-2xs"
+                        >
+                          <ShoppingBag className="w-4 h-4" />
+                          <span className="text-[11px]">
+                            {t("allCategories")}
+                          </span>
+                        </Link>
+                      </div>
+                    )}
                   </div>
 
                   {/* بطاقة خدمة عائمة 2: شحن لكافة الـ 69 ولاية */}
@@ -517,79 +419,87 @@ export default function HomePage() {
         </section>
 
         {/* 4. تسوق حسب الفئة (Shop by Category) */}
-        <section className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-5">
-            <div className="text-start">
-              <h2 className="text-xl sm:text-2xl font-black text-brand-deep">
-                {t("catSectionTitle")}
-              </h2>
-              <p className="text-xs text-slate-500">{t("catSectionSub")}</p>
-            </div>
-            <Link
-              href="/categories"
-              className="text-xs sm:text-sm font-bold text-brand-teal hover:text-brand-deep transition-colors flex items-center gap-1 group"
-            >
-              <span>{t("catViewAll")}</span>
-              <ChevronNext className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
-            {CATEGORIES.map((cat) => (
+        {categories.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4">
+            <div className="flex items-center justify-between mb-5">
+              <div className="text-start">
+                <h2 className="text-xl sm:text-2xl font-black text-brand-deep">
+                  {t("catSectionTitle")}
+                </h2>
+                <p className="text-xs text-slate-500">{t("catSectionSub")}</p>
+              </div>
               <Link
-                key={cat.id}
-                href={`/category/${cat.id}`}
-                className="bg-white rounded-2xl border border-slate-100 hover:border-brand-teal/40 p-3 flex flex-col items-center text-center gap-2.5 card-hover-effect group cursor-pointer shadow-2xs hover:shadow-lg transition-all duration-300"
+                href="/categories"
+                className="text-xs sm:text-sm font-bold text-brand-teal hover:text-brand-deep transition-colors flex items-center gap-1 group"
               >
-                <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shadow-2xs group-hover:shadow-md transition-shadow">
-                  <img
-                    src={cat.image}
-                    alt={getLocalized(cat, "name") || cat.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-
-                <div className="space-y-0.5 w-full">
-                  <span className="text-xs font-black text-slate-800 group-hover:text-brand-deep transition-colors line-clamp-1 block">
-                    {getLocalized(cat, "name") || cat.name}
-                  </span>
-                  <span className="text-[10px] text-brand-teal font-bold block">
-                    +{cat.countNum} {t("catItems")}
-                  </span>
-                </div>
+                <span>{t("catViewAll")}</span>
+                <ChevronNext className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
-            ))}
-          </div>
-        </section>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
+              {categories.map((cat) => (
+                <Link
+                  key={cat._id || cat.slug}
+                  href={`/category/${cat.slug}`}
+                  className="bg-white rounded-2xl border border-slate-100 hover:border-brand-teal/40 p-3 flex flex-col items-center text-center gap-2.5 card-hover-effect group cursor-pointer shadow-2xs hover:shadow-lg transition-all duration-300"
+                >
+                  <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shadow-2xs group-hover:shadow-md transition-shadow flex items-center justify-center">
+                    {cat.image ? (
+                      <img
+                        src={cat.image}
+                        alt={getLocalized(cat, "name") || cat.nameAr}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                    ) : (
+                      <ShoppingBag className="w-8 h-8 text-brand-teal" />
+                    )}
+                    <div className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+
+                  <div className="space-y-0.5 w-full">
+                    <span className="text-xs font-black text-slate-800 group-hover:text-brand-deep transition-colors line-clamp-1 block">
+                      {getLocalized(cat, "name") || cat.nameAr}
+                    </span>
+                    <span className="text-[10px] text-brand-teal font-bold block">
+                      {cat.productCount || 0} {t("catItems")}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 5. الأكثر طلباً (Best Sellers) */}
-        <section className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-5">
-            <div className="text-start">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-green" />
-                <h2 className="text-xl sm:text-2xl font-black text-brand-deep">
-                  {t("bestSellersTitle")}
-                </h2>
+        {bestSellers.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4">
+            <div className="flex items-center justify-between mb-5">
+              <div className="text-start">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-brand-green" />
+                  <h2 className="text-xl sm:text-2xl font-black text-brand-deep">
+                    {t("bestSellersTitle")}
+                  </h2>
+                </div>
+                <p className="text-xs text-slate-500">{t("bestSellersSub")}</p>
               </div>
-              <p className="text-xs text-slate-500">{t("bestSellersSub")}</p>
+              <Link
+                href="/products"
+                className="text-xs sm:text-sm font-bold text-brand-teal hover:text-brand-deep transition-colors flex items-center gap-1 group"
+              >
+                <span>{t("viewAll")}</span>
+                <ChevronNext className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+              </Link>
             </div>
-            <Link
-              href="/offers"
-              className="text-xs sm:text-sm font-bold text-brand-teal hover:text-brand-deep transition-colors flex items-center gap-1 group"
-            >
-              <span>{t("viewAll")}</span>
-              <ChevronNext className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
-            {BEST_SELLERS.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
-        </section>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+              {bestSellers.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* الأقسام الترويجية التفاعلية المرتبة من لوحة الإدارة */}
         <DynamicMarketingSections />

@@ -40,8 +40,10 @@ export default function AdminLoginPage() {
 
       if (res.ok && data?.success) {
         setSuccessMessage("تم التحقق بنجاح! جاري تحويلك إلى لوحة التحكم...");
+        const isDash =
+          typeof window !== "undefined" && window.location.host.startsWith("dash.");
         setTimeout(() => {
-          router.push('/');
+          router.push(isDash ? "/" : "/admin");
           router.refresh();
         }, 800);
       } else {

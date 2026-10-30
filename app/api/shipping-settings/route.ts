@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { GlobalShippingConfig } from '@/models/ShippingSetting';
 
+export const dynamic = 'force-dynamic';
+
 // In-memory fallback configuration when MongoDB is not connected
 let inMemoryShippingConfig = {
   isFreeShippingEnabled: false, // افتراضياً غير مفعل حتى يفعله المدير

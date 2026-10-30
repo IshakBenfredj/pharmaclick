@@ -4,7 +4,9 @@ import { Footer } from "@/components/layout/Footer";
 import { BrandDetailClient } from "@/components/brands/BrandDetailClient";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Brand, Product } from "@/models";
-import { MOCK_BRANDS, MOCK_PRODUCTS, MockBrand } from "@/lib/data/mockData";
+import { MockBrand } from "@/lib/data/mockData";
+
+export const dynamic = "force-dynamic";
 
 interface BrandDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -30,16 +32,6 @@ export async function generateMetadata({ params }: BrandDetailPageProps) {
       }
     } catch {
       // fallback
-    }
-  }
-
-  if (brandName === "العلامة التجارية") {
-    const mockBrand = MOCK_BRANDS.find(
-      (b) => b.slug === slug || b._id === slug,
-    );
-    if (mockBrand) {
-      brandName = mockBrand.name;
-      if (mockBrand.description) description = mockBrand.description;
     }
   }
 
@@ -121,7 +113,7 @@ export default async function BrandDetailPage({
               p.category?.nameAr ||
               (typeof p.category === "string" ? p.category : "مستحضرات معتمدة"),
             inStock: p.inStock ?? true,
-            sizeOrVolume: p.shortDescription || p.sizeOrVolume || "",
+            sizeOrVolume: p.sizeOrVolume || "",
           }));
         }
       }
@@ -130,44 +122,8 @@ export default async function BrandDetailPage({
     }
   }
 
-  // 2. بديل احتياطي متكامل من MOCK_BRANDS
-  if (!brand) {
-    brand = MOCK_BRANDS.find((b) => b.slug === slug || b._id === slug) || null;
-  }
-
   if (!brand) {
     notFound();
-  }
-
-  // دمج أو استكمال المنتجات من MOCK_PRODUCTS إذا كانت النتيجة فارغة أو لتطعيم القائمة
-  const mockProds = MOCK_PRODUCTS.filter(
-    (p) =>
-      p.brandId === brand!._id ||
-      p.brand.toLowerCase() === brand!.name.toLowerCase(),
-  );
-
-  for (const mp of mockProds) {
-    const alreadyExists = products.some(
-      (item) => item.slug === mp.slug || item._id === mp._id,
-    );
-    if (!alreadyExists) {
-      products.push({
-        _id: mp._id,
-        name: mp.name,
-        nameAr: mp.nameAr || mp.name,
-        nameFr: mp.nameFr || "",
-        nameEn: mp.nameEn || "",
-        slug: mp.slug,
-        brand: mp.brand,
-        price: mp.price,
-        originalPrice: mp.originalPrice,
-        discountPercentage: mp.discountPercentage,
-        image: mp.images?.[0]?.url || "/images/default-prod.webp",
-        category: mp.category,
-        inStock: mp.inStock,
-        sizeOrVolume: mp.sizeOrVolume,
-      });
-    }
   }
 
   return (
