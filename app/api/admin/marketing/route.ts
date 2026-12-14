@@ -3,10 +3,8 @@ import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { MarketingSection } from '@/models';
 
-// Fallback in-memory store if MongoDB is not connected
 let inMemorySections: any[] = [];
 
-// Helper to format resolved products for frontend
 function formatResolvedProducts(products: any[]) {
   if (!Array.isArray(products)) return [];
   return products.map((p) => ({
@@ -77,7 +75,6 @@ export async function GET() {
     console.warn('MongoDB marketing query failed, using memory store:', err);
   }
 
-  // Fallback to sorted in-memory sections
   const sorted = [...inMemorySections].sort((a, b) => a.sortOrder - b.sortOrder);
   return NextResponse.json({
     success: true,
@@ -246,7 +243,6 @@ export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
 
-    // 1. Reordering multiple sections
     if (Array.isArray(body.reorder)) {
       const reorderList: Array<{ id: string; sortOrder: number }> = body.reorder;
 
@@ -263,7 +259,6 @@ export async function PUT(req: NextRequest) {
         }
       }
 
-      // Update in memory
       for (const item of reorderList) {
         const found = inMemorySections.find((s) => s._id === item.id);
         if (found) found.sortOrder = item.sortOrder;
@@ -275,7 +270,6 @@ export async function PUT(req: NextRequest) {
       });
     }
 
-    // 2. Updating single section
     const {
       id,
       title,
@@ -360,7 +354,6 @@ export async function PUT(req: NextRequest) {
       }
     }
 
-    // Memory update
     const found = inMemorySections.find((s) => s._id === id);
     if (found) {
       if (title !== undefined) found.title = title;

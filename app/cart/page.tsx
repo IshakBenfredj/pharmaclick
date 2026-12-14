@@ -42,8 +42,7 @@ export default function CartPage() {
 
   const { t, direction, language } = useLanguage();
 
-  // Delivery estimator state
-  const [selectedWilayaCode, setSelectedWilayaCode] = useState<number>(16); // Alger default
+  const [selectedWilayaCode, setSelectedWilayaCode] = useState<number>(16);
   const [deliveryType, setDeliveryType] = useState<"home" | "desk">("home");
 
   const selectedWilaya =
@@ -72,7 +71,6 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-slate-50/60 py-8 lg:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header & Breadcrumb */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-start">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
@@ -110,7 +108,6 @@ export default function CartPage() {
         </div>
 
         {items.length === 0 ? (
-          /* Empty State */
           <div className="bg-white rounded-3xl p-10 sm:p-16 border border-slate-100 shadow-sm text-center max-w-2xl mx-auto space-y-6">
             <div className="w-24 h-24 rounded-full bg-slate-100 mx-auto flex items-center justify-center text-slate-400">
               <ShoppingBag className="w-12 h-12" />
@@ -141,11 +138,8 @@ export default function CartPage() {
             </div>
           </div>
         ) : (
-          /* Cart Content Layout */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left/Main Column: Items List & Free shipping */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Free Shipping Alert Banner */}
               {isFreeShippingEnabled && freeShippingThreshold > 0 && (
                 <div className="bg-white rounded-2xl p-4 sm:p-5 border border-brand-turquoise/20 shadow-sm text-start">
                   <div className="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
@@ -179,14 +173,12 @@ export default function CartPage() {
                 </div>
               )}
 
-              {/* Items Card */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden divide-y divide-slate-100">
                 {items.map((item) => (
                   <div
                     key={item.id}
                     className="p-4 sm:p-5 flex flex-wrap sm:grid sm:grid-cols-12 gap-4 items-center"
                   >
-                    {/* Item Image */}
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0 sm:col-span-2">
                       <Image
                         src={item.image}
@@ -196,7 +188,6 @@ export default function CartPage() {
                       />
                     </div>
 
-                    {/* Item Info */}
                     <div className="flex-1 min-w-40 sm:col-span-5 text-start">
                       <Link
                         href={`/product/${item.slug}`}
@@ -218,7 +209,6 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    {/* Quantity Controls */}
                     <div className="sm:col-span-3 flex items-center gap-2">
                       <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1">
                         <button
@@ -245,7 +235,6 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    {/* Total Price & Delete button */}
                     <div className="w-full sm:w-auto sm:col-span-2 flex items-center justify-between sm:justify-end gap-3">
                       <span className="font-extrabold text-base text-brand-deep">
                         {(item.price * item.quantity).toLocaleString()}{" "}
@@ -263,7 +252,6 @@ export default function CartPage() {
                 ))}
               </div>
 
-              {/* Delivery Cost Estimator */}
               <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4 text-start">
                 <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
                   <Truck className="w-4 h-4 text-brand-teal" />
@@ -271,7 +259,6 @@ export default function CartPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Wilaya Selection */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                       {t("checkoutWilaya")}:
@@ -292,7 +279,6 @@ export default function CartPage() {
                     </select>
                   </div>
 
-                  {/* Delivery Type Toggle */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                       {t("checkoutDeliveryType")}:
@@ -324,7 +310,6 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {/* Estimate Result */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
                   <span>
                     <strong>
@@ -348,7 +333,6 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* Continue Shopping Link */}
               <div className="flex items-center justify-between pt-2">
                 <Link
                   href="/categories"
@@ -360,14 +344,12 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Right Column: Order Summary & Checkout CTA */}
             <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24 text-start">
               <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-lg shadow-slate-100/50 space-y-5">
                 <h3 className="font-extrabold text-lg text-slate-900 border-b border-slate-100 pb-3">
                   {t("cartOrderSummary")}
                 </h3>
 
-                {/* Breakdown */}
                 <div className="space-y-3 text-sm text-slate-600">
                   <div className="flex items-center justify-between">
                     <span>
@@ -412,7 +394,6 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {/* Checkout CTA */}
                 <Link
                   href="/checkout"
                   className="w-full py-4 px-6 rounded-2xl bg-linear-to-r from-brand-deep via-brand-teal to-brand-green text-white font-extrabold text-base flex items-center justify-center gap-2 hover:opacity-95 shadow-lg shadow-brand-deep/20 hover:shadow-xl active:scale-[0.99] transition-all text-center cursor-pointer"
@@ -421,7 +402,6 @@ export default function CartPage() {
                   <ArrowNext className="w-5 h-5" />
                 </Link>
 
-                {/* Trust Badges */}
                 <div className="pt-4 border-t border-slate-100 space-y-3 text-xs text-slate-600">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">

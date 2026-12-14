@@ -26,6 +26,7 @@ export interface CategorySubItem {
   descriptionAr?: string;
   descriptionFr?: string;
   descriptionEn?: string;
+  subCategories?: CategorySubItem[];
 }
 
 export interface CategoryDetailData {
@@ -103,12 +104,41 @@ export function CategoryViewClient({
 
   const directParentCount = directParentProducts.length;
 
+  const activeSubCategory = useMemo(() => {
+    if (
+      !category.subCategories ||
+      activeFilter === "all" ||
+      activeFilter === "parent"
+    ) {
+      return null;
+    }
+    const direct = category.subCategories.find((s) => s.slug === activeFilter);
+    if (direct) return direct;
+    for (const s of category.subCategories) {
+      if (s.subCategories?.some((ss) => ss.slug === activeFilter)) {
+        return s;
+      }
+    }
+    return null;
+  }, [category.subCategories, activeFilter]);
+
   const subCategoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     if (category.subCategories) {
       for (const sub of category.subCategories) {
+        const childSlugs = [
+          sub.slug,
+          ...(sub.subCategories || []).map((ss) => ss.slug),
+        ];
+        const childNames = [
+          sub.nameAr,
+          ...(sub.subCategories || []).map((ss) => ss.nameAr),
+        ];
+
         counts[sub.slug] = initialProducts.filter(
-          (p) => p.subCategorySlug === sub.slug || p.subCategory === sub.nameAr,
+          (p) =>
+            childSlugs.includes(p.subCategorySlug || "") ||
+            childNames.includes(p.subCategory || ""),
         ).length;
       }
     }
@@ -118,22 +148,37 @@ export function CategoryViewClient({
   const filteredProducts = useMemo(() => {
     let list = [...initialProducts];
 
-    // Filter by selected subcategory / parent
     if (activeFilter === "parent") {
       list = list.filter((p) => p.isDirectParent);
     } else if (activeFilter !== "all") {
-      list = list.filter(
-        (p) =>
-          p.subCategorySlug === activeFilter ||
-          (category.subCategories?.find((s) => s.slug === activeFilter)
-            ?.nameAr &&
-            p.subCategory ===
-              category.subCategories.find((s) => s.slug === activeFilter)
-                ?.nameAr),
+      const directSub = category.subCategories?.find(
+        (s) => s.slug === activeFilter,
       );
+
+      if (directSub) {
+        const allowedSlugs = [
+          directSub.slug,
+          ...(directSub.subCategories || []).map((ss) => ss.slug),
+        ];
+        const allowedNames = [
+          directSub.nameAr,
+          ...(directSub.subCategories || []).map((ss) => ss.nameAr),
+        ];
+
+        list = list.filter(
+          (p) =>
+            allowedSlugs.includes(p.subCategorySlug || "") ||
+            allowedNames.includes(p.subCategory || ""),
+        );
+      } else {
+        list = list.filter(
+          (p) =>
+            p.subCategorySlug === activeFilter ||
+            p.subCategory === activeFilter,
+        );
+      }
     }
 
-    // Filter by search query
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       list = list.filter(
@@ -144,7 +189,6 @@ export function CategoryViewClient({
       );
     }
 
-    // Sort
     if (sortBy === "price-asc") {
       list.sort((a, b) => a.price - b.price);
     } else if (sortBy === "price-desc") {
@@ -170,15 +214,24 @@ export function CategoryViewClient({
     if (activeFilter === "all") return t("all");
     if (activeFilter === "parent")
       return `${categoryTitle} ${t("mainDepartment")}`;
+
     const sub = category.subCategories?.find((s) => s.slug === activeFilter);
-    return sub ? getLocalized(sub, "name") || sub.nameAr : activeFilter;
-  }, [activeFilter, category, categoryTitle, t, getLocalized]);
+    if (sub) return getLocalized(sub, "name") || sub.nameAr;
+
+    if (category.subCategories) {
+      for (const s of category.subCategories) {
+        const subSub = s.subCategories?.find((ss) => ss.slug === activeFilter);
+        if (subSub) return getLocalized(subSub, "name") || subSub.nameAr;
+      }
+    }
+
+    return activeFilter;
+  }, [activeFilter, category.subCategories, categoryTitle, getLocalized, t]);
 
   const BreadcrumbArrow = direction === "rtl" ? ChevronLeft : ChevronRight;
 
   return (
     <div className="space-y-8">
-      {/* 1. مسار التنقل (Breadcrumbs) */}
       <div className="flex items-center gap-2 text-xs text-slate-500">
         <Link href="/" className="hover:text-brand-deep transition-colors">
           {t("home")}
@@ -202,7 +255,6 @@ export function CategoryViewClient({
         )}
       </div>
 
-      {/* 2. رأس القسم (Category Hero Header) */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
         <div className="max-w-2xl text-start z-10">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 mb-2">
@@ -238,7 +290,6 @@ export function CategoryViewClient({
         </div>
       </div>
 
-      {/* 3. شريط الفئات بالصور (Visual Subcategories Filter Bar) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
@@ -252,9 +303,7 @@ export function CategoryViewClient({
           </span>
         </div>
 
-        {/* كروت الفلترة الأفقية التفاعلية */}
         <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar py-2 px-1">
-          {/* كرت 1: زر "الكل" */}
           <button
             type="button"
             onClick={() => setActiveFilter("all")}
@@ -300,7 +349,6 @@ export function CategoryViewClient({
             </div>
           </button>
 
-          {/* كرت 2: فئة الأب الأساسية إن احتوت على منتجات مباشرة */}
           {directParentCount > 0 && (
             <button
               type="button"
@@ -346,7 +394,6 @@ export function CategoryViewClient({
             </button>
           )}
 
-          {/* كروت الفئات الفرعية بالصور */}
           {category.subCategories?.map((sub) => {
             const isSelected = activeFilter === sub.slug;
             const subCount = subCategoryCounts[sub.slug] || 0;
@@ -396,11 +443,64 @@ export function CategoryViewClient({
             );
           })}
         </div>
+
+        {activeSubCategory &&
+          activeSubCategory.subCategories &&
+          activeSubCategory.subCategories.length > 0 && (
+            <div className="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span className="flex items-center gap-1.5 text-brand-teal">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>
+                    تخصيص الفئة (
+                    {getLocalized(activeSubCategory, "name") ||
+                      activeSubCategory.nameAr}
+                    ):
+                  </span>
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  اختر فئة متخصصة
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter(activeSubCategory.slug)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    activeFilter === activeSubCategory.slug
+                      ? "bg-brand-deep text-white shadow-xs"
+                      : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
+                  }`}
+                >
+                  الكل في{" "}
+                  {getLocalized(activeSubCategory, "name") ||
+                    activeSubCategory.nameAr}
+                </button>
+                {activeSubCategory.subCategories.map((subSub) => {
+                  const isSubSubActive = activeFilter === subSub.slug;
+                  const subSubName =
+                    getLocalized(subSub, "name") || subSub.nameAr;
+                  return (
+                    <button
+                      key={subSub.slug}
+                      type="button"
+                      onClick={() => setActiveFilter(subSub.slug)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        isSubSubActive
+                          ? "bg-brand-teal text-white shadow-xs"
+                          : "bg-white text-slate-700 hover:bg-teal-50 hover:text-brand-deep border border-slate-200"
+                      }`}
+                    >
+                      <span>{subSubName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
       </div>
 
-      {/* 4. شريط البحث والفرز والتحكم بالنتائج */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* ملخص النتائج والفلتر النشط */}
         <div className="flex flex-wrap items-center gap-2.5 text-xs w-full md:w-auto">
           <span className="font-bold text-slate-600">
             {t("productsDisplayed")}
@@ -426,9 +526,7 @@ export function CategoryViewClient({
           )}
         </div>
 
-        {/* البحث الداخلي + الترتيب */}
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-          {/* حقل بحث سريع داخل القسم */}
           <div className="relative flex-1 md:w-56">
             <input
               type="text"
@@ -451,7 +549,6 @@ export function CategoryViewClient({
             )}
           </div>
 
-          {/* قائمة الترتيب */}
           <div className="flex items-center gap-1.5 shrink-0">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 hidden sm:inline" />
             <select
@@ -468,7 +565,6 @@ export function CategoryViewClient({
         </div>
       </div>
 
-      {/* 5. شبكة المنتجات (Product Grid) */}
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {filteredProducts.map((p) => (

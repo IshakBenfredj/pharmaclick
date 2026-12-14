@@ -45,7 +45,6 @@ export function DynamicMarketingSections() {
         if (secRes.ok) {
           const secData = await secRes.json();
           if (secData.success && Array.isArray(secData.sections)) {
-            // Sort strictly by order
             const sorted = [...secData.sections].sort((a, b) => (a.order || 0) - (b.order || 0));
             setSections(sorted.filter((s: DynamicSection) => s.isActive !== false));
           }
@@ -76,9 +75,7 @@ export function DynamicMarketingSections() {
     return null;
   }
 
-  // Helper to map IDs or resolved products to UI ProductData
   const getSectionProducts = (section: DynamicSection): ProductData[] => {
-    // If backend already resolved products (via getResolvedProducts), use them directly
     if (Array.isArray(section.resolvedProducts) && section.resolvedProducts.length > 0) {
       const mapped = section.resolvedProducts.map((p) => ({
         _id: p._id || p.id,
@@ -97,14 +94,12 @@ export function DynamicMarketingSections() {
         sizeOrVolume: p.sizeOrVolume || '',
       }));
 
-      // In manual mode, it's open (مفتوح لكافة المنتجات المحددة). In dynamic mode, enforce limit.
       if (section.selectionType === 'manual') {
         return mapped;
       }
       return mapped.slice(0, section.limit || 8);
     }
 
-    // Fallback for manual productIds mapping
     if (Array.isArray(section.productIds) && section.productIds.length > 0) {
       const mapped = section.productIds
         .map((id) => productsCatalog.find((p) => p._id === id || p.id === id))
@@ -126,7 +121,6 @@ export function DynamicMarketingSections() {
           sizeOrVolume: p.sizeOrVolume || '',
         }));
 
-      // Manual is open!
       return mapped;
     }
 
@@ -153,7 +147,6 @@ export function DynamicMarketingSections() {
                 : ''
             }`}
           >
-            {/* Header: Title, Emoji, Badge, Subtitle & Link */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -191,7 +184,6 @@ export function DynamicMarketingSections() {
               </Link>
             </div>
 
-            {/* Products Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
               {sectionProducts.map((product) => (
                 <ProductCard key={product._id} product={product} />

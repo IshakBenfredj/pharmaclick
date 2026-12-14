@@ -42,7 +42,6 @@ function SearchContent() {
   const [brands, setBrands] = useState<any[]>([]);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  // جلب التصنيفات والماركات الحية
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
@@ -63,7 +62,6 @@ function SearchContent() {
       .catch(() => {});
   }, []);
 
-  // جلب المنتجات حياً من API البحث المتصل بقاعدة البيانات
   useEffect(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
@@ -114,7 +112,6 @@ function SearchContent() {
 
   return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* مسار التنقل */}
       <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-brand-deep transition-colors">
           {t("home")}
@@ -125,7 +122,6 @@ function SearchContent() {
         </span>
       </div>
 
-      {/* حقل البحث الرئيسي */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs mb-8 text-start">
         <h1 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">
           {t("searchPageTitle")}
@@ -154,9 +150,7 @@ function SearchContent() {
         </div>
       </div>
 
-      {/* المحتوى الرئيسي: شريط الفلترة الجانبي + شبكة المنتجات */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* الشريط الجانبي للفلترة */}
         <aside className="lg:col-span-1 space-y-6">
           <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs text-start">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
@@ -173,7 +167,6 @@ function SearchContent() {
               </button>
             </div>
 
-            {/* فلتر الأقسام */}
             <div className="mb-6">
               <label className="text-xs font-bold text-slate-700 block mb-2.5">
                 {t("byCategory")}
@@ -192,7 +185,6 @@ function SearchContent() {
               </select>
             </div>
 
-            {/* فلتر الماركات */}
             <div className="mb-6">
               <label className="text-xs font-bold text-slate-700 block mb-2.5">
                 {t("byBrand")}
@@ -211,7 +203,6 @@ function SearchContent() {
               </select>
             </div>
 
-            {/* الحد الأقصى للسعر */}
             <div className="mb-6">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
                 <span>{t("maxPrice")}</span>
@@ -234,7 +225,6 @@ function SearchContent() {
               </div>
             </div>
 
-            {/* التوفر بالمخزون */}
             <div className="pt-4 border-t border-slate-100">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 select-none">
                 <input
@@ -249,7 +239,6 @@ function SearchContent() {
           </div>
         </aside>
 
-        {/* النتائج وشريط الفرز */}
         <section className="lg:col-span-3 space-y-6">
           <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-wrap items-center justify-between gap-4">
             <span className="text-xs font-bold text-slate-600 flex items-center gap-2">
@@ -281,7 +270,6 @@ function SearchContent() {
             </div>
           </div>
 
-          {/* شبكة المنتجات أو حالة التحميل */}
           {loading && products.length === 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -327,7 +315,6 @@ function SearchContent() {
               })}
             </div>
           ) : (
-            /* في حال عدم العثور على المنتج */
             <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-100 shadow-xs space-y-4">
               <div className="w-16 h-16 rounded-full bg-teal-50 border border-teal-100 text-brand-teal flex items-center justify-center mx-auto">
                 <HelpCircle className="w-8 h-8" />

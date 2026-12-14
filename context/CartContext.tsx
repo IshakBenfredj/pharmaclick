@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 
 export interface CartItem {
-  id: string; // unique key: `${productId}_${variant || 'default'}`
+  id: string;
   productId: string;
   name: string;
   slug: string;
@@ -55,11 +55,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
 
-  // Dynamic Free Shipping Settings (Configured by Admin)
   const [isFreeShippingEnabled, setIsFreeShippingEnabled] = useState(false);
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(10000);
 
-  // Fetch Admin Shipping Settings on Mount
   useEffect(() => {
     fetch('/api/shipping-settings')
       .then((res) => res.json())
@@ -74,7 +72,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .catch((err) => console.warn('Could not load shipping settings:', err));
   }, []);
 
-  // Load from localStorage on client mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -91,7 +88,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // Save to localStorage whenever items change (only after initial hydration)
   useEffect(() => {
     if (!hasHydrated) return;
     try {

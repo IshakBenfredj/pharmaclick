@@ -115,7 +115,6 @@ export default function AdminProductsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast Feedback */}
       {feedback && (
         <div
           className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-center justify-between gap-3 shadow-md animate-in fade-in slide-in-from-top-2 duration-200 ${
@@ -142,7 +141,6 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      {/* Header & New Product CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -176,9 +174,7 @@ export default function AdminProductsPage() {
         </Link>
       </div>
 
-      {/* Filters & Search Toolbar */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        {/* Search */}
         <div className="relative flex-1 min-w-60">
           <input
             type="text"
@@ -190,7 +186,6 @@ export default function AdminProductsPage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
 
-        {/* Category Filter */}
         <div className="flex items-center gap-2 min-w-45">
           <Filter className="w-4 h-4 text-slate-400 shrink-0" />
           <select
@@ -207,7 +202,6 @@ export default function AdminProductsPage() {
           </select>
         </div>
 
-        {/* Stock Filter */}
         <div className="min-w-40">
           <select
             value={selectedStockStatus}
@@ -222,7 +216,6 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Products Table Card */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-16 text-center space-y-3">
@@ -260,7 +253,6 @@ export default function AdminProductsPage() {
                     key={product._id}
                     className="hover:bg-slate-50/70 transition-colors"
                   >
-                    {/* Product Info & Thumb */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 relative shrink-0 overflow-hidden flex items-center justify-center">
@@ -292,17 +284,15 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
 
-                    {/* Category & Brand */}
                     <td className="py-3 px-4">
                       <div className="font-bold text-slate-800">
                         {product.category}
                       </div>
                       <div className="text-[11px] text-brand-teal font-semibold">
-                        {product.brand}
+                        {product.brand || "بدون علامة تجارية"}
                       </div>
                     </td>
 
-                    {/* Price */}
                     <td className="py-3 px-4">
                       <span className="font-black text-sm text-brand-deep block">
                         {product.price.toLocaleString("ar-DZ")} دج
@@ -315,7 +305,6 @@ export default function AdminProductsPage() {
                         )}
                     </td>
 
-                    {/* Discount */}
                     <td className="py-3 px-4">
                       {product.discountPercentage ? (
                         <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 font-extrabold text-[11px] border border-rose-200">
@@ -328,7 +317,6 @@ export default function AdminProductsPage() {
                       )}
                     </td>
 
-                    {/* Stock Status */}
                     <td className="py-3 px-4">
                       {product.stockQuantity === 0 || !product.inStock ? (
                         <span className="inline-flex items-center gap-1 text-rose-600 font-bold bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200 text-[11px]">
@@ -348,7 +336,6 @@ export default function AdminProductsPage() {
                       )}
                     </td>
 
-                    {/* Actions */}
                     <td className="py-3 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <Link

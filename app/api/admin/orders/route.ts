@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Order } from '@/models';
 
-// Fallback in-memory store for development/demo
 let inMemoryOrdersList: any[] = [];
 
 export async function GET(req: NextRequest) {
@@ -62,7 +61,6 @@ export async function GET(req: NextRequest) {
     console.warn('MongoDB orders query error, falling back to in-memory list:', err);
   }
 
-  // Memory fallback
   return NextResponse.json({
     success: true,
     orders: inMemoryOrdersList.map((o) => ({
@@ -127,7 +125,6 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
-    // Memory update
     const found = inMemoryOrdersList.find((o) => o._id === orderId || o.orderNumber === orderId);
     if (found) {
       if (status) found.status = status;

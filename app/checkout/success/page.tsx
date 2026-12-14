@@ -37,12 +37,10 @@ function SuccessContent() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 sm:py-16">
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xl shadow-slate-100/50 text-center space-y-6">
-        {/* Animated Checkmark Badge */}
         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-linear-to-tr from-brand-teal to-brand-green text-white mx-auto flex items-center justify-center shadow-lg shadow-brand-green/30 animate-bounce">
           <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12" />
         </div>
 
-        {/* Title */}
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             {t("orderSuccessTitle")}
@@ -56,7 +54,6 @@ function SuccessContent() {
           </p>
         </div>
 
-        {/* Order Reference Box */}
         <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 max-w-md mx-auto space-y-2">
           <span className="text-xs text-slate-500 font-semibold block">
             {t("orderRefNumber")}
@@ -94,7 +91,6 @@ function SuccessContent() {
           )}
         </div>
 
-        {/* What Happens Next Steps */}
         <div className="text-start p-5 rounded-2xl bg-linear-to-r from-brand-deep/5 to-brand-teal/5 border border-brand-teal/15 space-y-3">
           <h3 className="font-extrabold text-sm text-brand-deep flex items-center gap-2">
             <Package className="w-4 h-4 text-brand-teal" />
@@ -128,7 +124,6 @@ function SuccessContent() {
           </ul>
         </div>
 
-        {/* CTA Buttons */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href={`/track?orderNumber=${encodeURIComponent(orderNumber)}`}

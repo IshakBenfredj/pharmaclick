@@ -81,7 +81,6 @@ export default function AdminLayout({
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // If login page, don't show the dashboard shell (sidebar, mobile header, etc.)
   const isLoginPage =
     pathname === '/login' ||
     pathname === '/admin/login' ||
@@ -105,7 +104,6 @@ export default function AdminLayout({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col lg:flex-row antialiased">
-      {/* Mobile Top Header */}
       <div className="lg:hidden bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 sticky top-0 z-40">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-linear-to-tr from-brand-deep to-brand-teal flex items-center justify-center shadow-md">
@@ -130,13 +128,11 @@ export default function AdminLayout({
         </button>
       </div>
 
-      {/* Sidebar for Desktop & Mobile Overlay */}
       <aside
         className={`fixed inset-y-0 right-0 z-50 w-72 bg-slate-900 text-slate-200 flex flex-col border-l border-slate-800/80 shadow-2xl lg:shadow-none transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
           isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* Sidebar Brand Header */}
         <div className="p-5 border-b border-slate-800/80 flex items-center justify-between bg-slate-950/40">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-linear-to-tr from-brand-deep via-brand-teal to-brand-green flex items-center justify-center text-white shadow-lg shadow-brand-deep/30">
@@ -160,7 +156,6 @@ export default function AdminLayout({
           </button>
         </div>
 
-        {/* Store National Coverage Badge */}
         <div className="px-5 py-3 bg-brand-deep/20 border-b border-brand-teal/20 text-xs flex items-center justify-between">
           <span className="text-slate-300 font-medium flex items-center gap-1.5">
             <Truck className="w-3.5 h-3.5 text-brand-teal" />
@@ -171,7 +166,6 @@ export default function AdminLayout({
           </span>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex-1 overflow-y-auto p-3.5 space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -214,7 +208,6 @@ export default function AdminLayout({
           })}
         </nav>
 
-        {/* Quick View Public Store */}
         <div className="p-3 border-t border-slate-800/80">
           <Link
             href="/"
@@ -230,7 +223,6 @@ export default function AdminLayout({
           </Link>
         </div>
 
-        {/* User Profile & Logout */}
         <div className="p-4 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-brand-teal/20 text-brand-teal font-extrabold flex items-center justify-center shrink-0 border border-brand-teal/30">
@@ -256,7 +248,6 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* Backdrop for mobile */}
       {isMobileMenuOpen && (
         <div
           onClick={() => setIsMobileMenuOpen(false)}
@@ -264,7 +255,6 @@ export default function AdminLayout({
         />
       )}
 
-      {/* Main Admin Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         {children}
       </main>

@@ -1,11 +1,8 @@
 import { NextRequest } from "next/server";
 
 interface RateLimitOptions {
-  /** الحد الأقصى لعدد المحاولات المسموح بها في النافذة الزمنية */
   limit: number;
-  /** مدة النافذة الزمنية بالميلي ثانية (الافتراضي: 60000 = دقيقة واحدة) */
   windowMs: number;
-  /** بادئة لتمييز المسار (مثل 'orders', 'contact', 'upload') */
   prefix?: string;
 }
 
@@ -14,10 +11,8 @@ interface RateLimitRecord {
   resetAt: number;
 }
 
-// تخزين محلي بالذاكرة للمسارات مع تنظيف دوري
 const rateLimitMap = new Map<string, RateLimitRecord>();
 
-// تنظيف السجلات منتهية الصلاحية كل 5 دقائق
 if (typeof setInterval !== "undefined") {
   setInterval(() => {
     const now = Date.now();
@@ -29,9 +24,6 @@ if (typeof setInterval !== "undefined") {
   }, 5 * 60 * 1000);
 }
 
-/**
- * استخراج عنوان IP الحقيقي للعميل مع دعم شبكات CDN و Cloudflare
- */
 export function getClientIp(req: NextRequest): string {
   const cfConnectingIp = req.headers.get("cf-connecting-ip");
   if (cfConnectingIp) return cfConnectingIp.trim();
@@ -48,9 +40,6 @@ export function getClientIp(req: NextRequest): string {
   return "127.0.0.1";
 }
 
-/**
- * التحقق من معدل الطلبات لمنع السبام والهجمات والإغراق
- */
 export function checkRateLimit(
   req: NextRequest,
   options: RateLimitOptions

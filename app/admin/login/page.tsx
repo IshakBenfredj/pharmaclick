@@ -56,20 +56,12 @@ export default function AdminLoginPage() {
     }
   };
 
-  const fillDemoCredentials = () => {
-    setEmail("admin@pharmaclick.dz");
-    setPassword("admin123456");
-    setErrorMessage("");
-  };
-
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-900 via-brand-deep to-slate-900 text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative ambient background glows */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-teal/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-brand-turquoise/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10 space-y-6">
-        {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-linear-to-tr from-brand-deep to-brand-teal text-white shadow-xl shadow-brand-deep/30 border border-white/10 mb-2">
             <ShieldCheck className="w-9 h-9 text-white" />
@@ -83,7 +75,6 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        {/* Login Box */}
         <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
           <div className="border-b border-white/10 pb-4 flex items-center justify-between">
             <span className="text-sm font-extrabold text-white flex items-center gap-2">
@@ -95,7 +86,6 @@ export default function AdminLoginPage() {
             </span>
           </div>
 
-          {/* Error / Success Feedback */}
           {errorMessage && (
             <div className="p-3.5 rounded-2xl bg-red-500/20 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
@@ -111,7 +101,6 @@ export default function AdminLoginPage() {
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
-            {/* Email Field with FormLabelWithHelp */}
             <div>
               <FormLabelWithHelp
                 label={
@@ -137,7 +126,6 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {/* Password Field with FormLabelWithHelp */}
             <div>
               <FormLabelWithHelp
                 label={<span className="text-white">كلمة المرور</span>}
@@ -161,7 +149,6 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={isLoading}
@@ -180,20 +167,8 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
-
-          {/* Quick Demo Credentials Autofill */}
-          <div className="pt-2 border-t border-white/10 text-center">
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              className="text-xs text-brand-turquoise hover:text-white font-semibold underline underline-offset-4 transition-colors"
-            >
-              تعبئة بيانات الحساب التجريبي السريع (admin@pharmaclick.dz)
-            </button>
-          </div>
         </div>
 
-        {/* Return to Store Link */}
         <div className="text-center">
           <Link
             href="/"

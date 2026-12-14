@@ -11,12 +11,10 @@ import {
 
 import { checkRateLimit } from '@/lib/rateLimit';
 
-// In-memory fallback cache for development/demo when MongoDB is not connected
 const inMemoryOrders = new Map<string, any>();
 
 export async function POST(req: NextRequest) {
   try {
-    // 0. فحص الحد من الطلبات المتكررة ومنع الإغراق (Rate Limiting: 8 طلبات كحد أقصى خلال 10 دقائق)
     const rateLimit = checkRateLimit(req, {
       limit: 8,
       windowMs: 10 * 60 * 1000,
@@ -43,7 +41,6 @@ export async function POST(req: NextRequest) {
 
     const { customer, shippingAddress, items, customerNotes } = body;
 
-    // 1. Validate Customer Information
     if (!customer || !customer.fullName || customer.fullName.trim().length < 3) {
       return NextResponse.json(
         { success: false, message: 'الاسم الكامل مطلوب (على الأقل 3 أحرف)' },
@@ -63,7 +60,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Validate Shipping Address (Strict 69 Wilayas Rule)
     if (!shippingAddress) {
       return NextResponse.json(
         { success: false, message: 'بيانات عنوان الشحن مطلوبة' },
@@ -100,7 +96,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Validate Items
     if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, message: 'سلة المشتريات فارغة' },
@@ -108,7 +103,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Server-Side Price & Catalog Verification (Server-Side Validation Rule)
     let isDbConnected = false;
     try {
       if (process.env.MONGODB_URI) {
@@ -137,7 +131,6 @@ export async function POST(req: NextRequest) {
       let productName = item.name || 'مستحضر';
       let productImage = item.image;
 
-      // Try database lookup first
       if (isDbConnected && mongoose.Types.ObjectId.isValid(item.productId)) {
         try {
           const dbProduct = await Product.findById(item.productId);
@@ -147,7 +140,6 @@ export async function POST(req: NextRequest) {
             productImage = dbProduct.images?.[0]?.url || productImage;
           }
         } catch {
-          // ignore error
         }
       }
 
@@ -173,7 +165,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 5. Server-Side Shipping Calculation (Respecting admin free shipping configuration)
     let freeShippingConfig = { isEnabled: false, threshold: 10000 };
     if (isDbConnected) {
       try {
@@ -198,7 +189,6 @@ export async function POST(req: NextRequest) {
 
     const verifiedTotalAmount = verifiedSubtotal + verifiedShippingFee;
 
-    // 6. Generate Unique Order Number (e.g. ORD-2026-834921)
     const currentYear = new Date().getFullYear();
     const randomDigits = Math.floor(100000 + Math.random() * 900000);
     const orderNumber = `ORD-${currentYear}-${randomDigits}`;
@@ -240,7 +230,6 @@ export async function POST(req: NextRequest) {
         savedOrderId = createdOrder._id.toString();
       } catch (dbErr) {
         console.error('Error saving order to MongoDB:', dbErr);
-        // Fallback to in-memory store
         inMemoryOrders.set(orderNumber, orderData);
       }
     } else {
@@ -266,7 +255,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Support GET for tracking query or memory order verification
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const orderNumber = searchParams.get('orderNumber');
@@ -278,12 +266,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Check in-memory first
   if (inMemoryOrders.has(orderNumber)) {
     return NextResponse.json({ success: true, order: inMemoryOrders.get(orderNumber) });
   }
 
-  // Try DB
   try {
     if (process.env.MONGODB_URI) {
       await connectToDatabase();

@@ -102,7 +102,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
 
   return (
     <div className="space-y-12">
-      {/* 1. مسار التنقل (Breadcrumbs) */}
       <nav
         aria-label="مسار التنقل"
         className="flex items-center gap-2 text-xs text-slate-500 flex-wrap"
@@ -130,46 +129,49 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
         </span>
       </nav>
 
-      {/* 2. شبكة تفاصيل المنتج الرئيسية (معرض الصور + البطاقة التفاعلية) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xs">
-        {/* معرض الصور التفاعلي */}
         <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-4">
-          {/* شريط الصور المصغرة (Thumbnails) */}
-          {product.images.length > 1 && (
+          {product.images && product.images.length > 1 && (
             <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-visible shrink-0 pb-2 sm:pb-0">
-              {product.images.map((img, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setSelectedImageIndex(idx)}
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all p-1 bg-slate-50 cursor-pointer ${
-                    selectedImageIndex === idx
-                      ? "border-brand-teal shadow-md scale-102"
-                      : "border-slate-200/80 hover:border-slate-300 opacity-80"
-                  }`}
-                >
-                  <img
-                    src={img.url}
-                    alt={img.alt || productName}
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                </button>
-              ))}
+              {product.images.map((img: any, idx) => {
+                const imgUrl = typeof img === 'string' ? img : img?.url || '';
+                const imgAlt = (typeof img === 'object' && img?.alt) || productName;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedImageIndex(idx)}
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all p-1 bg-slate-50 cursor-pointer ${
+                      selectedImageIndex === idx
+                        ? "border-brand-teal shadow-md scale-102"
+                        : "border-slate-200/80 hover:border-slate-300 opacity-80"
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={imgAlt}
+                      className="w-full h-full object-cover rounded-xl"
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* الصورة الرئيسية الكبيرة */}
           <div className="relative flex-1 aspect-square rounded-3xl overflow-hidden bg-slate-50 border border-slate-100/80 group">
             <img
               src={
-                product.images[selectedImageIndex]?.url ||
-                product.images[0]?.url
+                (typeof product.images[selectedImageIndex] === 'string'
+                  ? product.images[selectedImageIndex]
+                  : product.images[selectedImageIndex]?.url) ||
+                (typeof product.images[0] === 'string'
+                  ? product.images[0]
+                  : product.images[0]?.url)
               }
               alt={productName}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
 
-            {/* شارات الخصم */}
             <div className="absolute top-4 right-4 flex items-center gap-2">
               {discountPercent && discountPercent > 0 && (
                 <span className="bg-brand-green text-white text-xs font-black px-3 py-1.5 rounded-full shadow-md">
@@ -178,7 +180,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               )}
             </div>
 
-            {/* زر المشاركة */}
             <button
               onClick={handleShare}
               type="button"
@@ -195,17 +196,27 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           </div>
         </div>
 
-        {/* تفاصيل الشراء، الأسعار، المتغيرات، وإضافة للسلة */}
         <div className="lg:col-span-6 flex flex-col justify-between text-start">
           <div>
-            {/* الماركة والتصنيف */}
             <div className="flex items-center justify-between gap-4 mb-2">
-              <Link
-                href={`/brands/${product.brandId}`}
-                className="text-xs font-extrabold text-brand-teal hover:underline tracking-wide"
-              >
-                {product.brand}
-              </Link>
+              {product.brand ? (
+                product.brandId ? (
+                  <Link
+                    href={`/brands/${product.brandId}`}
+                    className="text-xs font-extrabold text-brand-teal hover:underline tracking-wide"
+                  >
+                    {product.brand}
+                  </Link>
+                ) : (
+                  <span className="text-xs font-extrabold text-brand-teal tracking-wide">
+                    {product.brand}
+                  </span>
+                )
+              ) : (
+                <span className="text-xs font-extrabold text-brand-teal tracking-wide">
+                  {categoryName}
+                </span>
+              )}
               <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold bg-amber-50/80 px-2.5 py-1 rounded-full">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                 <span>{product.rating}</span>
@@ -215,17 +226,14 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               </div>
             </div>
 
-            {/* اسم المستحضر */}
             <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug mb-3">
               {productName}
             </h1>
 
-            {/* نبذة سريعة */}
             <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-6 font-normal">
               {productShortDescription || productDescription}
             </p>
 
-            {/* السعر والتخفيض */}
             <div className="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-100 mb-6 flex items-baseline justify-between">
               <div>
                 <span className="text-xs text-slate-400 block mb-1">
@@ -259,7 +267,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               )}
             </div>
 
-            {/* المتغيرات إن وجدت */}
             {product.variants && product.variants.length > 0 && (
               <div className="mb-6">
                 <span className="text-xs font-bold text-slate-700 block mb-2.5">
@@ -289,9 +296,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
               </div>
             )}
 
-            {/* كمية الطلب وأزرار الإضافة للسلة */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              {/* محدد الكمية */}
               <div className="flex items-center border border-slate-200 rounded-full bg-slate-50 p-1">
                 <button
                   type="button"
@@ -312,7 +317,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 </button>
               </div>
 
-              {/* زر إضافة إلى السلة */}
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -325,7 +329,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 </span>
               </button>
 
-              {/* رسالة النجاح عند الإضافة */}
               {addedToCart && (
                 <div className="w-full text-center text-xs font-bold text-brand-green bg-emerald-50 border border-emerald-200 py-2 rounded-xl animate-in fade-in">
                   {t("addedToCartSuccess")}
@@ -334,7 +337,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
             </div>
           </div>
 
-          {/* بطاقات الضمان والتوصيل لـ 69 ولاية */}
           <div className="grid grid-cols-2 gap-3 pt-6 mt-6 border-t border-slate-100">
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-slate-700">
               <Truck className="w-5 h-5 text-brand-turquoise shrink-0" />
@@ -361,9 +363,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
         </div>
       </div>
 
-      {/* 3. تبويبات المعلومات والإرشادات الصحية */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs text-start">
-        {/* أزرار التبويبات */}
         <div className="flex items-center gap-2 sm:gap-4 border-b border-slate-100 pb-4 overflow-x-auto">
           <button
             type="button"
@@ -402,7 +402,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
           </button>
         </div>
 
-        {/* محتوى التبويب النشط */}
         <div className="pt-6">
           {activeTab === "usage" && (
             <div className="space-y-3">
@@ -438,7 +437,7 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
                 <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
                   <span className="text-slate-400 font-medium">{t("brandLabel")}</span>
                   <span className="font-extrabold text-slate-800">
-                    {product.brand}
+                    {product.brand || "—"}
                   </span>
                 </div>
                 <div className="p-3.5 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
@@ -476,7 +475,6 @@ export const ProductDetailClient: React.FC<ProductDetailClientProps> = ({
         </div>
       </div>
 
-      {/* 4. مستحضرات مشابهة وموصى بها */}
       {relatedProducts.length > 0 && (
         <section className="space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">

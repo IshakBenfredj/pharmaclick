@@ -34,7 +34,6 @@ export const Logo: React.FC<LogoProps> = ({
     xl: { icon: 72, text: "text-3xl", subtext: "text-sm", stackedWidth: 180 },
   }[size];
 
-  // إذا تم اختيار العرض الرأسي الكامل (شعار + نص مدمج من logo-text.png)
   if (variant === "stacked") {
     return (
       <Link
@@ -54,7 +53,6 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
-  // إذا تم اختيار الأيقونة فقط
   if (variant === "icon" || !showText) {
     return (
       <Link
@@ -74,7 +72,6 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
-  // العرض الأفقي المتناسق للهيدر وشريط التنقل (أيقونة الرسمية + النص العصري)
   return (
     <Link
       href="/"

@@ -119,11 +119,11 @@ const FAQ_DATA: FAQItem[] = [
     questionFr: "Comment puis-je modifier ou annuler ma commande ?",
     questionEn: "How can I edit or cancel my order?",
     answerAr:
-      "يمكنك تعديل طلبك أو إلغاؤه قبل شحنه عبر التواصل المباشر مع خدمة الزبائن هاتفياً أو عبر واتساب على الرقم 0541790205 وتزويدنا برقم الطلب لتعديل البيانات فوراً دون أي رسوم إضافية.",
+      "يمكنك تعديل طلبك أو إلغاؤه قبل شحنه عبر التواصل المباشر مع خدمة الزبائن هاتفياً أو عبر واتساب على الرقم 0655383701 وتزويدنا برقم الطلب لتعديل البيانات فوراً دون أي رسوم إضافية.",
     answerFr:
-      "Vous pouvez modifier ou annuler votre commande avant expédition en contactant directement notre support client par téléphone ou WhatsApp au 0541790205 sans frais supplémentaires.",
+      "Vous pouvez modifier ou annuler votre commande avant expédition en contactant directement notre support client par téléphone ou WhatsApp au 0655383701 sans frais supplémentaires.",
     answerEn:
-      "You can modify or cancel your order prior to dispatch by contacting customer support by phone or WhatsApp at 0541790205, referencing your order ID with no extra fees.",
+      "You can modify or cancel your order prior to dispatch by contacting customer support by phone or WhatsApp at 0655383701, referencing your order ID with no extra fees.",
   },
   {
     category: "orders",
@@ -148,11 +148,11 @@ const FAQ_DATA: FAQItem[] = [
     questionEn:
       "How can I get expert advice to choose the right skincare routine?",
     answerAr:
-      "يمكنك مراسلتنا في أي وقت عبر الواتساب على الرقم 0541790205، وسيسعد مستشارو العناية لدينا بتقديم نصائح مخصصة لنوع بشرتك واحتياجاتك اليومية.",
+      "يمكنك مراسلتنا في أي وقت عبر الواتساب على الرقم 0655383701، وسيسعد مستشارو العناية لدينا بتقديم نصائح مخصصة لنوع بشرتك واحتياجاتك اليومية.",
     answerFr:
-      "Écrivez-nous à tout moment sur WhatsApp au 0541790205. Nos conseillers bien-être et beauté se feront un plaisir de vous orienter vers la routine adaptée à votre type de peau.",
+      "Écrivez-nous à tout moment sur WhatsApp au 0655383701. Nos conseillers bien-être et beauté se feront un plaisir de vous orienter vers la routine adaptée à votre type de peau.",
     answerEn:
-      "Feel free to message us anytime on WhatsApp at 0541790205. Our wellness advisors will gladly guide you to the ideal routine tailored to your skin needs.",
+      "Feel free to message us anytime on WhatsApp at 0655383701. Our wellness advisors will gladly guide you to the ideal routine tailored to your skin needs.",
   },
 ];
 
@@ -193,7 +193,6 @@ export default function FAQPage() {
       <Header />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* مسار التنقل */}
         <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
           <Link href="/" className="hover:text-brand-deep transition-colors">
             {t("home")}
@@ -202,7 +201,6 @@ export default function FAQPage() {
           <span className="font-bold text-brand-deep">{t("footerFaq")}</span>
         </div>
 
-        {/* رأس الصفحة */}
         <div className="bg-linear-to-l from-brand-deep via-brand-teal to-brand-turquoise text-white p-6 sm:p-10 rounded-3xl mb-8 shadow-lg text-start relative overflow-hidden">
           <div className="max-w-2xl relative z-10 space-y-3">
             <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-brand-lime">
@@ -218,7 +216,6 @@ export default function FAQPage() {
           </div>
         </div>
 
-        {/* كبسولات فلترة الأقسام */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-8">
           {categories.map((cat) => (
             <button
@@ -239,7 +236,6 @@ export default function FAQPage() {
           ))}
         </div>
 
-        {/* قائمة الأسئلة التفاعلية (Accordion) */}
         <div className="space-y-3">
           {filteredFaqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
@@ -274,7 +270,6 @@ export default function FAQPage() {
           })}
         </div>
 
-        {/* بطاقة الاتصال المباشر السريعة في الأسفل */}
         <div className="mt-12 bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-start">
           <div className="space-y-1">
             <h3 className="text-base sm:text-lg font-black text-brand-deep">

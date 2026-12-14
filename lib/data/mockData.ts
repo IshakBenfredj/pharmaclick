@@ -1,8 +1,3 @@
-/**
- * واجهات البيانات المعتمدة للمتجر (PharmaClick Data Interfaces)
- * تم تفريغ كافة البيانات التجريبية (Mock Data) للبدء بملء الموقع من الصفر عبر لوحة التحكم.
- */
-
 export interface MockCategory {
   _id: string;
   nameAr: string;
@@ -14,6 +9,7 @@ export interface MockCategory {
   descriptionAr: string;
   descriptionFr: string;
   descriptionEn?: string;
+  parentCategory?: string | null;
   productCount: number;
   subCategories?: {
     _id?: string;
@@ -26,6 +22,22 @@ export interface MockCategory {
     descriptionAr?: string;
     descriptionFr?: string;
     descriptionEn?: string;
+    parentCategory?: string | null;
+    productCount?: number;
+    subCategories?: {
+      _id?: string;
+      nameAr: string;
+      nameFr: string;
+      nameEn?: string;
+      slug: string;
+      image?: string;
+      icon?: string;
+      descriptionAr?: string;
+      descriptionFr?: string;
+      descriptionEn?: string;
+      parentCategory?: string | null;
+      productCount?: number;
+    }[];
   }[];
 }
 

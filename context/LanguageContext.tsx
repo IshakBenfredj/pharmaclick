@@ -14,7 +14,6 @@ export interface LanguageContextType {
 
 const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   ar: {
-    // Header & Navigation
     deliveryBadge: "توصيل سريع وموثوق إلى 69 ولاية في الجزائر 🇩🇿",
     customerService: "خدمة الزبائن",
     logoSlogan: "صحتك بنقرة واحدة",
@@ -52,7 +51,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     warningsTab: "التحذيرات وموانع الاستعمال",
     detailsTab: "المواصفات والتركيبة",
 
-    // Hero Section
     heroPriorityBadge:
       "عنايتك وصحتك أولويتنا • Your Health & Beauty, Our Priority",
     heroTitle: "راحتك وعافيتك، تصلك حتى باب بيتك.",
@@ -77,7 +75,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     heroQuickVitamins: "الفيتامينات",
     catSunProtection: "واقيات الشمس",
 
-    // Value Proposition Bar
     propFastDelivery: "توصيل سريع ومضمون",
     propFastDeliverySub: "في الموعد لكافة الولايات الـ 69",
     propSecurePayment: "دفع آمن عند الاستلام",
@@ -87,18 +84,15 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     propSupport77: "دعم متخصص 7/7",
     propSupport77Sub: "نحن في خدمتكم دائماً للإجابة",
 
-    // Categories Section
     catSectionTitle: "تسوق حسب الفئة",
     catSectionSub: "اكتشف منتجاتنا المصنفة بعناية لتلبية كافة احتياجاتك",
     catViewAll: "عرض جميع الأقسام",
     catItems: "منتج",
 
-    // Best Sellers Section
     bestSellersTitle: "الأكثر طلباً (Best Sellers)",
     bestSellersSub: "المنتجات الأكثر مبيعاً وثقة من قبل زبائننا في الجزائر",
     viewAll: "عرض الكل",
 
-    // 69 Wilayas Delivery Banner
     banner69Title: "مستحضرات العناية والصحة الأصلية حتى باب منزلك",
     banner69Sub:
       "تصفح آلاف المستحضرات المعتمدة من كبرى الماركات العالمية والمحلية في العناية بالبشرة والشعر، الفيتامينات، ومستلزمات الأم والطفل مع إمكانية الدفع عند الاستلام.",
@@ -110,7 +104,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     banner69QualitySub:
       "كافة المنتجات أصلية ومطابقة لأعلى معايير السلامة والمواصفات المعتمدة",
 
-    // Services Section
     servicesTitle: "خدمات العناية والتسوق المعتمد",
     servicesSub: "حلول رقمية متكاملة لراحتك وسلامة عائلتك",
     service1Title: "استشارة عناية مباشرة",
@@ -134,7 +127,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certLabBadge: "100% منتجات مخبرية أصلية",
     certPaymentBadge: "خيارات دفع متعددة وآمنة",
 
-    // Newsletter & PWA
     newsTitle: "اشترك في نشرتنا البريدية وتصلك أحدث العروض",
     newsSub:
       "احصل على تخفيضات حصرية ونصائح عناية أسبوعية من فريقنا مباشرة في بريدك.",
@@ -147,7 +139,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "تصفح بسرعة فائقة وبدون حاجة للتحميل من Google Play أو App Store، واطلب مستحضراتك بنقرة واحدة.",
     pwaInstallBtn: "تثبيت التطبيق على الشاشة الرئيسية",
 
-    // Footer
     footerAbout:
       "منصتكم الرقمية المعتمدة في الجزائر. نجمع بين أحدث معايير التجارة الإلكترونية وخدمات الرعاية الصحية المتخصصة لتلبية احتياجاتكم الجمالية والوقائية.",
     footerQuickLinks: "روابط سريعة",
@@ -165,7 +156,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     footerFaq: "الأسئلة الشائعة",
     footerTrackOrder: "تتبع حالة الطلب",
 
-    // Cart Page
     cartTitle: "سلة المشتريات",
     cartEmptyTitle: "سلة مشترياتك فارغة حالياً",
     cartEmptySub: "تصفح تشكيلتنا المتنوعة وأضف مستحضراتك المفضلة",
@@ -182,7 +172,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     cartFreeShippingProgress: "أضف بقيمة",
     cartFreeShippingEarned: "مبروك! لقد حصلت على شحن مجاني!",
 
-    // Checkout Page
     checkoutTitle: "تأكيد الطلبية والشحن",
     checkoutPersonalTitle: "1. المعلومات الشخصية والتواصل",
     checkoutFullName: "الاسم واللقب الكامل",
@@ -225,7 +214,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "يمكنك تثبيت التطبيق مباشرة عبر قائمة المتصفح (إضافة إلى الشاشة الرئيسية)",
     free: "مجاناً",
 
-    // Brands Page
     brandsTitle: "أشهر الماركات الطبية والجلدية",
     brandsSub: "الماركات والعلامات التجارية المعتمدة",
     brandsDesc:
@@ -234,7 +222,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certifiedProductsCount: "مستحضر معتمد",
     partnersLabs: "شراكات ومخابر عالمية معتمدة",
 
-    // Offers Page
     offersTitle: "عناية فائقة بأسعار أحلى",
     offersSub: "العروض والتخفيضات",
     offersBannerBadge: "تخفيضات معتمدة لفترة محدودة",
@@ -243,7 +230,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     activeDiscountsCount: "مستحضرات مخفضة متوفرة حالياً:",
     specialOffer: "عرض خاص",
 
-    // Categories Page & Visual Filter
     categoriesCatalog: "دليل التصنيفات المعتمد",
     categoriesBrowseByCat: "تصفح مستحضراتك حسب القسم",
     categoriesHeroDesc:
@@ -263,7 +249,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     resetFilterAll: "عرض كافة منتجات",
     clearFilter: "إلغاء الفلتر",
 
-    // Product Details & Reviews
     shareProduct: "مشاركة رابط المستحضر",
     linkCopied: "تم نسخ الرابط!",
     officialPrice: "السعر المعتمد:",
@@ -280,7 +265,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     relatedProductsTitle: "مستحضرات مشابهة قد تهمك",
     viewMore: "مشاهدة المزيد",
 
-    // Cart Page & Drawer
     itemsInYourCart: "مستحضر في سلتك",
     cartEmptyNow: "سلتك فارغة حالياً",
     closeCart: "إغلاق السلة",
@@ -294,7 +278,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     checkoutSubmitBtn: "تأكيد الطلب الآن",
     checkoutSubmitting: "جاري تسجيل وتأكيد الطلب...",
 
-    // Checkout Success Page
     orderSuccessTitle: "تم استلام طلبك وتأكيده بنجاح! 🎉",
     orderSuccessDesc:
       "شكراً لثقتك في متجرنا. تم تسجيل طلبيتك بنجاح وجاري تحضيرها للشحن إلى ولاية",
@@ -314,7 +297,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     trackOrderStatus: "تتبع حالة طلبيتك",
     backToShopping: "العودة للتسوق",
 
-    // Track Page
     trackOrderTitle: "تتبع حالة طلبيتك خطوة بخطوة",
     trackOrderDesc:
       "أدخل رقم الطلب المرجعي ورقم الهاتف المسجل لمعرفة المسار اللحظي لشحنتك وتاريخ الوصول المتوقع لكافة الـ 69 ولاية.",
@@ -325,27 +307,23 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     orderFound: "تفاصيل الشحنة والمسار",
     orderNotFound: "لم نتمكن من العثور على هذا الطلب",
 
-    // FAQ Page
     faqTitle: "الأسئلة الشائعة حول متجر PharmaClick",
     faqSub:
       "جمعنا لكم أهم الأسئلة والإجابات حول الشحن لـ 69 ولاية، الدفع عند الاستلام، أصالة المنتجات، وطرق متابعة طلباتكم بكل وضوح وشفافية.",
     faqBadge: "إجابات واضحة لكل ما يهمك",
     allQuestions: "جميع الأسئلة",
 
-    // Brands Page
     brandsAvailableToBuy: "مستحضر معتمد متاح للشراء",
     brandsNoProds: "لا توجد مستحضرات معروضة حالياً لهذه العلامة التجارية.",
     brandsBackAll: "العودة لجميع الماركات",
     brandsBreadcrumb: "الماركات",
 
-    // Offers Page
     offersSortBy: "ترتيب حسب:",
     offersSortMaxDiscount: "الأعلى خصماً (%)",
     offersSortPriceAsc: "السعر: من الأقل للأعلى",
     offersSortPriceDesc: "السعر: من الأعلى للأقل",
     offersSortPopular: "الأكثر طلباً",
 
-    // Search Page
     searchBreadcrumb: "البحث والفلترة",
     searchPageTitle: "البحث في المتجر والمستحضرات المعتمدة",
     searchPageSub: "ابحث بالاسم، الماركة، أو التركيبة لتصفية النتائج فوراً",
@@ -368,7 +346,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     searchLoadingResults: "جاري تحميل نتائج البحث...",
     exclusiveOffer: "عرض حصري",
 
-    // Track Order Page
     trackWilayasBadge: "تتبع شحنتك المباشرة للـ 69 ولاية",
     trackOrderRequiredErr:
       "يرجى إدخال رقم الطلب المرجعي (مثال: ORD-2026-123456)",
@@ -402,7 +379,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     statusDelivered: "تم التسليم بنجاح",
     statusCancelled: "تم إلغاء الطلب",
 
-    // FAQ Page
     faqHeading: "الأسئلة الشائعة حول متجر PharmaClick",
     faqHeroDesc:
       "جمعنا لكم أهم الأسئلة والإجابات حول الشحن لـ 69 ولاية، الدفع عند الاستلام، أصالة المنتجات، وطرق متابعة طلباتكم بكل وضوح وشفافية.",
@@ -418,7 +394,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     faqCatOrders: "الطلبات والاستبدال",
     faqCatSupport: "خدمة العملاء",
 
-    // Contact Page
     contactBreadcrumb: "اتصل بنا وخدمة العملاء",
     contactHeroTitle: "تواصل مع متجر PharmaClick",
     contactHeroDesc:
@@ -462,7 +437,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   },
 
   fr: {
-    // Header & Navigation
     deliveryBadge: "Livraison rapide et fiable vers 69 wilayas en Algérie 🇩🇿",
     customerService: "Service Client",
     logoSlogan: "Votre santé en un clic",
@@ -500,7 +474,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     warningsTab: "Précautions & Avertissements",
     detailsTab: "Composition & Caractéristiques",
 
-    // Hero Section
     heroPriorityBadge: "Votre santé & beauté, notre priorité • PharmaClick",
     heroTitle: "Votre bien-être et vos soins, livrés directement chez vous.",
     heroTitlePrefix: "Votre bien-être et vos soins, ",
@@ -524,7 +497,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     heroQuickVitamins: "Vitamines",
     catSunProtection: "Protections Solaires",
 
-    // Value Proposition Bar
     propFastDelivery: "Livraison rapide & garantie",
     propFastDeliverySub: "À temps vers les 69 wilayas",
     propSecurePayment: "Paiement à la livraison",
@@ -534,20 +506,17 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     propSupport77: "Conseils experts 7j/7",
     propSupport77Sub: "À votre disposition par WhatsApp & téléphone",
 
-    // Categories Section
     catSectionTitle: "Acheter par catégorie",
     catSectionSub:
       "Découvrez notre sélection organisée pour répondre à toutes vos envies",
     catViewAll: "Tous les rayons",
     catItems: "produits",
 
-    // Best Sellers Section
     bestSellersTitle: "Meilleures Ventes (Best Sellers)",
     bestSellersSub:
       "Les articles les plus demandés et recommandés par nos clients",
     viewAll: "Voir tout",
 
-    // 69 Wilayas Delivery Banner
     banner69Title: "Vos soins et produits authentiques livrés à votre porte",
     banner69Sub:
       "Explorez des milliers de références vérifiées auprès des plus grands laboratoires mondiaux et locaux, avec paiement facile à la réception.",
@@ -559,7 +528,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     banner69QualitySub:
       "Chaque référence répond aux normes de sécurité et de conformité",
 
-    // Services Section
     servicesTitle: "Nos Services & Accompagnement",
     servicesSub: "Des solutions numériques complètes pour votre sérénité",
     service1Title: "Conseils personnalisés en direct",
@@ -583,7 +551,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certLabBadge: "100% Produits de laboratoires certifiés",
     certPaymentBadge: "Paiement sécurisé et transparent",
 
-    // Newsletter & PWA
     newsTitle: "Abonnez-vous à notre newsletter et profitez des promotions",
     newsSub:
       "Bénéficiez de remises exclusives et de nos conseils hebdomadaires dans votre boîte mail.",
@@ -596,7 +563,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "Accès ultra-rapide sans téléchargement lourd, commandez vos soins en un clic.",
     pwaInstallBtn: "Ajouter à l'écran d'accueil",
 
-    // Footer
     footerAbout:
       "Votre plateforme de référence en Algérie. Nous combinons e-commerce moderne et expertise santé pour répondre à tous vos besoins bien-être.",
     footerQuickLinks: "Liens Rapides",
@@ -614,7 +580,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     footerFaq: "Foire Aux Questions (FAQ)",
     footerTrackOrder: "Suivre ma commande en ligne",
 
-    // Cart Page
     cartTitle: "Mon Panier",
     cartEmptyTitle: "Votre panier est actuellement vide",
     cartEmptySub: "Découvrez notre sélection et ajoutez vos soins favoris",
@@ -631,7 +596,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     cartFreeShippingProgress: "Ajoutez encore",
     cartFreeShippingEarned: "Félicitations ! Livraison gratuite obtenue !",
 
-    // Checkout Page
     checkoutTitle: "Validation de la commande",
     checkoutPersonalTitle: "1. Informations personnelles & Contact",
     checkoutFullName: "Nom et prénom complet",
@@ -675,7 +639,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "Vous pouvez installer l'application directement depuis le menu de votre navigateur (Ajouter à l'écran d'accueil).",
     free: "Gratuit",
 
-    // Brands Page
     brandsTitle: "Marques Médicales & Dermatologiques de Référence",
     brandsSub: "Marques et Laboratoires Certifiés",
     brandsDesc:
@@ -684,7 +647,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certifiedProductsCount: "produit(s) certifié(s)",
     partnersLabs: "Partenariats & laboratoires agréés",
 
-    // Offers Page
     offersTitle: "Prenez soin de vous aux meilleurs prix",
     offersSub: "Offres & Promotions",
     offersBannerBadge: "Promotions certifiées à durée limitée",
@@ -693,7 +655,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     activeDiscountsCount: "Produits en promotion actuellement :",
     specialOffer: "offre spéciale",
 
-    // Categories Page & Visual Filter
     categoriesCatalog: "Guide officiel des rayons",
     categoriesBrowseByCat: "Explorez vos soins par rayon",
     categoriesHeroDesc:
@@ -713,7 +674,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     resetFilterAll: "Voir tous les produits de",
     clearFilter: "Effacer le filtre",
 
-    // Product Details & Reviews
     shareProduct: "Partager le produit",
     linkCopied: "Lien copié !",
     officialPrice: "Prix certifié :",
@@ -730,7 +690,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     relatedProductsTitle: "Produits similaires recommandés",
     viewMore: "Voir plus",
 
-    // Cart Page & Drawer
     itemsInYourCart: "produit(s) dans votre panier",
     cartEmptyNow: "Votre panier est actuellement vide",
     closeCart: "Fermer le panier",
@@ -746,7 +705,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     checkoutSubmitBtn: "Confirmer la commande",
     checkoutSubmitting: "Enregistrement de la commande en cours...",
 
-    // Checkout Success Page
     orderSuccessTitle: "Commande reçue et confirmée avec succès ! 🎉",
     orderSuccessDesc:
       "Merci de votre confiance. Votre commande est enregistrée et en cours de préparation pour la wilaya de",
@@ -768,7 +726,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     trackOrderStatus: "Suivre ma commande",
     backToShopping: "Continuer mes achats",
 
-    // Track Page
     trackOrderTitle: "Suivi de commande pas à pas",
     trackOrderDesc:
       "Entrez votre numéro de commande et téléphone pour suivre l’état d’acheminement vers l’une des 69 wilayas.",
@@ -779,27 +736,23 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     orderFound: "Détails et acheminement du colis",
     orderNotFound: "Impossible de trouver cette commande",
 
-    // FAQ Page
     faqTitle: "Foire Aux Questions PharmaClick",
     faqSub:
       "Toutes les réponses à vos questions concernant la livraison dans 69 wilayas, le paiement à la livraison et l’authenticité des soins.",
     faqBadge: "Des réponses claires à vos questions",
     allQuestions: "Toutes les questions",
 
-    // Brands Page
     brandsAvailableToBuy: "produit(s) certifié(s) disponible(s)",
     brandsNoProds: "Aucun produit disponible actuellement pour cette marque.",
     brandsBackAll: "Retour à toutes les marques",
     brandsBreadcrumb: "Marques",
 
-    // Offers Page
     offersSortBy: "Trier par :",
     offersSortMaxDiscount: "Plus forte remise (%)",
     offersSortPriceAsc: "Prix : croissant",
     offersSortPriceDesc: "Prix : décroissant",
     offersSortPopular: "Plus populaires",
 
-    // Search Page
     searchBreadcrumb: "Recherche & Filtres",
     searchPageTitle: "Rechercher dans le catalogue certifié",
     searchPageSub:
@@ -822,7 +775,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     searchLoadingResults: "Chargement des résultats de recherche...",
     exclusiveOffer: "Offre exclusive",
 
-    // Track Order Page
     trackWilayasBadge: "Suivi direct de votre colis vers les 69 wilayas",
 
     trackOrderRequiredErr:
@@ -858,7 +810,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     statusDelivered: "Livrée avec succès",
     statusCancelled: "Commande annulée",
 
-    // FAQ Page
     faqHeading: "Foire Aux Questions PharmaClick",
     faqHeroDesc:
       "Toutes les réponses à vos questions concernant la livraison dans 69 wilayas, le paiement à la livraison et l’authenticité des soins.",
@@ -874,7 +825,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     faqCatOrders: "Commandes & Retours",
     faqCatSupport: "Service Client",
 
-    // Contact Page
     contactBreadcrumb: "Contactez-nous & Support",
     contactHeroTitle: "Contactez la boutique PharmaClick",
     contactHeroDesc:
@@ -920,7 +870,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   },
 
   en: {
-    // Header & Navigation
     deliveryBadge: "Fast and reliable delivery across 69 wilayas in Algeria 🇩🇿",
     customerService: "Customer Support",
     logoSlogan: "Your health in one click",
@@ -957,7 +906,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     warningsTab: "Warnings & Precautions",
     detailsTab: "Specifications & Composition",
 
-    // Hero Section
     heroPriorityBadge: "Your Health & Beauty, Our Priority • PharmaClick",
     heroTitle: "Your wellness & skincare essentials, delivered to your door.",
     heroTitlePrefix: "Your wellness & skincare essentials, ",
@@ -981,7 +929,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     heroQuickVitamins: "Vitamins",
     catSunProtection: "Sun Protection",
 
-    // Value Proposition Bar
     propFastDelivery: "Fast & Guaranteed Delivery",
     propFastDeliverySub: "On time to all 69 Algerian wilayas",
     propSecurePayment: "Cash on Delivery",
@@ -991,19 +938,16 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     propSupport77: "Dedicated Support 7/7",
     propSupport77Sub: "Always available via WhatsApp & phone",
 
-    // Categories Section
     catSectionTitle: "Shop by Category",
     catSectionSub:
       "Explore our curated wellness catalog tailored to your needs",
     catViewAll: "View All Categories",
     catItems: "products",
 
-    // Best Sellers Section
     bestSellersTitle: "Best Sellers",
     bestSellersSub: "The most popular and trusted essentials in Algeria",
     viewAll: "View All",
 
-    // 69 Wilayas Delivery Banner
     banner69Title: "Original Skincare & Health Products at Your Doorstep",
     banner69Sub:
       "Browse thousands of verified products from leading global and local brands, with convenient cash on delivery across Algeria.",
@@ -1015,7 +959,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     banner69QualitySub:
       "Every item meets rigorous safety and certification standards",
 
-    // Services Section
     servicesTitle: "Care Services & Certified Shopping",
     servicesSub:
       "Integrated digital wellness solutions for you and your family",
@@ -1040,7 +983,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certLabBadge: "100% Authentic lab-tested products",
     certPaymentBadge: "Secure & flexible payment options",
 
-    // Newsletter & PWA
     newsTitle: "Subscribe to our newsletter for exclusive offers",
     newsSub:
       "Get exclusive discounts and weekly wellness tips directly to your inbox.",
@@ -1053,7 +995,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "Lightning fast browsing without heavy app store downloads, order with one tap.",
     pwaInstallBtn: "Add to Home Screen",
 
-    // Footer
     footerAbout:
       "Your trusted wellness platform in Algeria. Combining modern e-commerce with expert care to meet all your health and beauty needs.",
     footerQuickLinks: "Quick Links",
@@ -1071,7 +1012,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     footerFaq: "Frequently Asked Questions",
     footerTrackOrder: "Track Order Online",
 
-    // Cart Page
     cartTitle: "Shopping Cart",
     cartEmptyTitle: "Your shopping cart is currently empty",
     cartEmptySub:
@@ -1089,7 +1029,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     cartFreeShippingProgress: "Add",
     cartFreeShippingEarned: "Congratulations! Free shipping unlocked!",
 
-    // Checkout Page
     checkoutTitle: "Checkout & Delivery",
     checkoutPersonalTitle: "1. Personal & Contact Details",
     checkoutFullName: "Full Name",
@@ -1133,7 +1072,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
       "You can install the app directly via browser menu (Add to Home Screen).",
     free: "Free",
 
-    // Brands Page
     brandsTitle: "Certified Leading Medical & Skincare Brands",
     brandsSub: "Official Brands & Laboratories",
     brandsDesc:
@@ -1142,7 +1080,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     certifiedProductsCount: "certified product(s)",
     partnersLabs: "Certified Global Labs & Partners",
 
-    // Offers Page
     offersTitle: "Premium Care at the Best Prices",
     offersSub: "Offers & Discounts",
     offersBannerBadge: "Limited Time Certified Discounts",
@@ -1151,7 +1088,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     activeDiscountsCount: "Currently discounted products:",
     specialOffer: "special offer",
 
-    // Categories Page & Visual Filter
     categoriesCatalog: "Official Category Guide",
     categoriesBrowseByCat: "Browse Products by Department",
     categoriesHeroDesc:
@@ -1171,7 +1107,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     resetFilterAll: "View all products of",
     clearFilter: "Clear filter",
 
-    // Product Details & Reviews
     shareProduct: "Share Product",
     linkCopied: "Link copied!",
     officialPrice: "Official Price:",
@@ -1188,7 +1123,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     relatedProductsTitle: "Recommended Related Products",
     viewMore: "View more",
 
-    // Cart Page & Drawer
     itemsInYourCart: "item(s) in your cart",
     cartEmptyNow: "Your cart is currently empty",
     closeCart: "Close Cart",
@@ -1204,7 +1138,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     checkoutSubmitBtn: "Confirm Order Now",
     checkoutSubmitting: "Submitting order...",
 
-    // Checkout Success Page
     orderSuccessTitle: "Order Received & Confirmed Successfully! 🎉",
     orderSuccessDesc:
       "Thank you for your trust. Your order has been placed and is being prepared for shipping to wilaya of",
@@ -1226,7 +1159,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     trackOrderStatus: "Track Order Status",
     backToShopping: "Continue Shopping",
 
-    // Track Page
     trackOrderTitle: "Step-by-Step Order Tracking",
     trackOrderDesc:
       "Enter your order reference and registered phone number to track real-time delivery status to any of the 69 wilayas.",
@@ -1237,27 +1169,23 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     orderFound: "Package Details & Route",
     orderNotFound: "Could not find this order",
 
-    // FAQ Page
     faqTitle: "Frequently Asked Questions | PharmaClick",
     faqSub:
       "All the answers regarding our 69-wilaya delivery coverage, cash on delivery, and 100% genuine product guarantee.",
     faqBadge: "Clear answers to your questions",
     allQuestions: "All Questions",
 
-    // Brands Page
     brandsAvailableToBuy: "certified product(s) available",
     brandsNoProds: "No products currently listed for this brand.",
     brandsBackAll: "Back to all brands",
     brandsBreadcrumb: "Brands",
 
-    // Offers Page
     offersSortBy: "Sort by:",
     offersSortMaxDiscount: "Highest Discount (%)",
     offersSortPriceAsc: "Price: Low to High",
     offersSortPriceDesc: "Price: High to Low",
     offersSortPopular: "Most Popular",
 
-    // Search Page
     searchBreadcrumb: "Search & Filters",
     searchPageTitle: "Search Store & Certified Catalog",
     searchPageSub:
@@ -1281,7 +1209,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     searchLoadingResults: "Loading search results...",
     exclusiveOffer: "Exclusive Offer",
 
-    // Track Order Page
     trackWilayasBadge: "Direct package tracking across 69 wilayas",
 
     trackOrderRequiredErr:
@@ -1318,7 +1245,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     statusDelivered: "Delivered Successfully",
     statusCancelled: "Order Cancelled",
 
-    // FAQ Page
     faqHeading: "Frequently Asked Questions | PharmaClick",
     faqHeroDesc:
       "All the answers regarding our 69-wilaya delivery coverage, cash on delivery, and 100% genuine product guarantee.",
@@ -1334,7 +1260,6 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     faqCatOrders: "Orders & Returns",
     faqCatSupport: "Customer Support",
 
-    // Contact Page
     contactBreadcrumb: "Contact Us & Customer Support",
     contactHeroTitle: "Contact PharmaClick Store",
     contactHeroDesc:
@@ -1393,7 +1318,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [language, setLanguageState] = useState<SupportedLanguage>("ar");
 
-  // Load persisted language from URL param (?lang=) or localStorage
   useEffect(() => {
     try {
       let activeLang: SupportedLanguage = "ar";
@@ -1439,16 +1363,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
     return TRANSLATIONS[language]?.[key] || TRANSLATIONS["ar"]?.[key] || key;
   };
 
-  /**
-   * دالة استرجاع القيمة المترجمة مع الرجوع التلقائي للعربية في حال غياب الترجمة
-   * Automatic Fallback to Arabic if English or French is missing.
-   *
-   * @example
-   * getLocalized(product, 'name')
-   * If language is 'en': checks nameEn -> nameAr -> name
-   * If language is 'fr': checks nameFr -> nameAr -> name
-   * If language is 'ar': checks nameAr -> name
-   */
   const getLocalized = (
     item: any,
     field: string,
@@ -1478,7 +1392,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     }
 
-    // Default / Fallback to Arabic or primary field
     const arVal =
       item[`${field}Ar`] ||
       item[`${field}_ar`] ||

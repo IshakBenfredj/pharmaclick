@@ -37,7 +37,6 @@ function CartDrawerContent() {
 
   const ArrowNext = direction === "rtl" ? ArrowLeft : ArrowRight;
 
-  // Prevent body scroll when drawer is open
   useEffect(() => {
     if (isDrawerOpen) {
       document.body.style.overflow = "hidden";
@@ -57,14 +56,12 @@ function CartDrawerContent() {
       role="dialog"
       aria-modal="true"
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 animate-fadeIn"
         onClick={closeDrawer}
         aria-hidden="true"
       />
 
-      {/* Drawer Panel - slides in depending on RTL/LTR */}
       <div
         className={`fixed inset-y-0 max-w-full flex z-10 w-full sm:w-110 ${
           direction === "rtl" ? "left-0 pl-0" : "right-0 pr-0"
@@ -77,7 +74,6 @@ function CartDrawerContent() {
               : "border-l animate-slideInRight"
           }`}
         >
-          {/* Header */}
           <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-linear-to-r from-slate-50 to-white">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-brand-deep/10 text-brand-deep flex items-center justify-center">
@@ -103,7 +99,6 @@ function CartDrawerContent() {
             </button>
           </div>
 
-          {/* Free Shipping Progress Indicator (Only when enabled by Admin) */}
           {isFreeShippingEnabled &&
             freeShippingThreshold > 0 &&
             items.length > 0 && (
@@ -139,7 +134,6 @@ function CartDrawerContent() {
               </div>
             )}
 
-          {/* Items List */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -169,7 +163,6 @@ function CartDrawerContent() {
                   key={item.id}
                   className="flex gap-3 p-3 rounded-2xl border border-slate-100 hover:border-slate-200 bg-white hover:shadow-xs transition-all relative group text-start"
                 >
-                  {/* Thumbnail */}
                   <div className="w-20 h-20 rounded-xl bg-slate-50 overflow-hidden relative shrink-0 border border-slate-100 flex items-center justify-center">
                     {item.image ? (
                       <Image
@@ -185,7 +178,6 @@ function CartDrawerContent() {
                     )}
                   </div>
 
-                  {/* Info */}
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div>
                       <div className="flex items-start justify-between gap-1">
@@ -212,7 +204,6 @@ function CartDrawerContent() {
                       )}
                     </div>
 
-                    {/* Price and Counter */}
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-50">
                       <div>
                         <span className="font-extrabold text-sm text-brand-deep">
@@ -227,7 +218,6 @@ function CartDrawerContent() {
                         )}
                       </div>
 
-                      {/* Quantity Selector */}
                       <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-0.5">
                         <button
                           onClick={() =>
@@ -258,10 +248,8 @@ function CartDrawerContent() {
             )}
           </div>
 
-          {/* Footer with Checkout CTA */}
           {items.length > 0 && (
             <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 space-y-3">
-              {/* Subtotal */}
               <div className="space-y-1.5 text-xs text-slate-600">
                 <div className="flex items-center justify-between">
                   <span>
@@ -286,7 +274,6 @@ function CartDrawerContent() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="space-y-2 pt-1">
                 <Link
                   href="/checkout"
@@ -306,7 +293,6 @@ function CartDrawerContent() {
                 </Link>
               </div>
 
-              {/* Trust Badge */}
               <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-brand-green" />
                 <span>{t("trustCod")}</span>

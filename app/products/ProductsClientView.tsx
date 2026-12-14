@@ -62,7 +62,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
   const filteredProducts = useMemo(() => {
     return initialProducts
       .filter((p) => {
-        // فلترة بالبحث
         if (searchQuery.trim()) {
           const q = searchQuery.trim().toLowerCase();
           const pName = (getLocalized(p, "name") || p.name).toLowerCase();
@@ -73,7 +72,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
           if (!matchName && !matchBrand && !matchCat) return false;
         }
 
-        // فلترة بالقسم
         if (selectedCategory !== "all") {
           if (
             p.categorySlug !== selectedCategory &&
@@ -83,12 +81,10 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
           }
         }
 
-        // فلترة المتوفر فقط
         if (onlyInStock && !p.inStock) {
           return false;
         }
 
-        // فلترة الخصومات فقط
         if (
           onlyDiscounts &&
           !(p.discountPercentage && p.discountPercentage > 0)
@@ -127,7 +123,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
 
   return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* مسار التنقل */}
       <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-brand-deep transition-colors">
           {t("home") || "الرئيسية"}
@@ -138,7 +133,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
         </span>
       </div>
 
-      {/* اللافتة الترويجية العلوية */}
       <div className="bg-linear-to-l from-brand-deep via-brand-teal to-teal-700 text-white p-6 sm:p-10 rounded-3xl mb-8 shadow-md relative overflow-hidden text-start">
         <div className="max-w-2xl relative z-10">
           <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-brand-turquoise mb-3">
@@ -154,9 +148,7 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
         </div>
       </div>
 
-      {/* شريط البحث وتصفية الأقسام السريعة */}
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs mb-8 text-start space-y-4">
-        {/* حقل البحث */}
         <div className="relative w-full">
           <input
             type="text"
@@ -176,7 +168,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
           )}
         </div>
 
-        {/* أزرار كبسولات الفئات */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
           <button
             type="button"
@@ -210,7 +201,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
         </div>
       </div>
 
-      {/* شريط الإحصاء والفرز والخيارات المتقدمة */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs mb-6 flex flex-wrap items-center justify-between gap-4 text-start">
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold text-slate-700">
@@ -235,7 +225,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-600">
-          {/* فلتر المتوفر */}
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -246,7 +235,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
             <span>{t("onlyInStock")}</span>
           </label>
 
-          {/* فلتر الخصومات */}
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -260,7 +248,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
             </span>
           </label>
 
-          {/* الترتيب */}
           <div className="flex items-center gap-1.5 mr-2">
             <span className="text-slate-400 flex items-center gap-1">
               <ArrowUpDown className="w-3.5 h-3.5" />
@@ -280,7 +267,6 @@ export const ProductsClientView: React.FC<ProductsClientViewProps> = ({
         </div>
       </div>
 
-      {/* شبكة المنتجات */}
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {filteredProducts.map((p) => (

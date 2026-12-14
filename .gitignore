@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
+.env.local
 
 # vercel
 .vercel
@@ -40,4 +41,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# internal docs, scripts, and local assets
+/todo.md
+# /cahier-de-charge.md
+/.txt
+/ui/
+/scripts/
+/.agents/
+/AGENTS.md

@@ -6,6 +6,7 @@ import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 import { MockProduct } from "@/lib/data/mockData";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models";
+import { safeDecodeSlug } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +33,8 @@ function formatProductDoc(doc: any): MockProduct {
     slug: doc.slug,
     brand:
       doc.brand?.name ||
-      (typeof doc.brand === "string" ? doc.brand : "PharmaClick"),
-    brandId: doc.brand?._id?.toString() || doc.brand?.slug || "brand",
+      (typeof doc.brand === "string" ? doc.brand : ""),
+    brandId: doc.brand?._id?.toString() || doc.brand?.slug || "",
     category:
       doc.category?.nameAr ||
       (typeof doc.category === "string" ? doc.category : "مستحضرات معتمدة"),
@@ -71,13 +72,14 @@ function formatProductDoc(doc: any): MockProduct {
 
 export async function generateMetadata({ params }: ProductPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   let product: MockProduct | null = null;
 
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
       const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
-      const orConditions: any[] = [{ slug }];
+      const orConditions: any[] = [{ slug: decodedSlug }, { slug }];
       if (isObjectId) {
         orConditions.push({ _id: slug });
       }
@@ -94,7 +96,6 @@ export async function generateMetadata({ params }: ProductPageProps) {
         product = formatProductDoc(doc);
       }
     } catch {
-      // fallback
     }
   }
 
@@ -129,16 +130,16 @@ export async function generateMetadata({ params }: ProductPageProps) {
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   let product: MockProduct | null = null;
   let relatedProducts: MockProduct[] = [];
 
-  // 1. محاولة جلب المستحضر الحقيقي من قاعدة بيانات MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
 
       const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
-      const orConditions: any[] = [{ slug }];
+      const orConditions: any[] = [{ slug: decodedSlug }, { slug }];
       if (isObjectId) {
         orConditions.push({ _id: slug });
       }
@@ -155,13 +156,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       if (doc) {
         product = formatProductDoc(doc);
 
-        // جلب المستحضرات ذات الصلة من نفس التصنيف أو العلامة
+        const relatedOrConditions: any[] = [
+          { category: (doc.category as any)?._id || doc.category },
+        ];
+        if (doc.brand) {
+          relatedOrConditions.push({ brand: (doc.brand as any)?._id || doc.brand });
+        }
+
         const relatedDocs = await Product.find({
           _id: { $ne: doc._id },
-          $or: [
-            { category: (doc.category as any)?._id || doc.category },
-            { brand: (doc.brand as any)?._id || doc.brand },
-          ],
+          $or: relatedOrConditions,
           isOnlineVisible: { $ne: false },
         })
           .populate("category", "nameAr nameFr slug")

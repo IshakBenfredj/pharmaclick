@@ -62,7 +62,6 @@ export default function CategoriesPage() {
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* مسار التنقل (Breadcrumbs) */}
         <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
           <Link href="/" className="hover:text-brand-deep transition-colors">
             {t("home")}
@@ -73,7 +72,6 @@ export default function CategoriesPage() {
           </span>
         </div>
 
-        {/* ترويسة الصفحة */}
         <div className="bg-linear-to-l from-brand-deep via-brand-teal to-brand-turquoise text-white p-6 sm:p-10 rounded-3xl mb-10 shadow-lg relative overflow-hidden">
           <div className="max-w-2xl relative z-10 text-start">
             <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-brand-lime mb-3">
@@ -89,7 +87,6 @@ export default function CategoriesPage() {
           </div>
         </div>
 
-        {/* شبكة الأقسام والتصنيفات الشجرية */}
         {isLoading ? (
           <div className="bg-white rounded-3xl p-16 text-center border border-slate-100 space-y-3">
             <Loader2 className="w-8 h-8 text-brand-teal animate-spin mx-auto" />
@@ -120,7 +117,6 @@ export default function CategoriesPage() {
                   className="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl hover:border-brand-teal/40 transition-all duration-300 overflow-hidden flex flex-col justify-between group text-start"
                 >
                   <div>
-                    {/* صورة القسم */}
                     <div className="relative aspect-video overflow-hidden bg-slate-100 flex items-center justify-center">
                       {cat.image ? (
                         <img
@@ -133,13 +129,11 @@ export default function CategoriesPage() {
                       )}
                       <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
 
-                      {/* شارة عدد المنتجات */}
                       <span className="absolute bottom-3 inset-e-3 bg-white/90 backdrop-blur-md text-brand-deep text-xs font-bold px-3 py-1 rounded-full shadow-xs">
                         {cat.productCount || 0} {t("certifiedProductsCount")}
                       </span>
                     </div>
 
-                    {/* المحتوى والتفاصيل */}
                     <div className="p-5 sm:p-6">
                       <div className="flex items-center gap-3 mb-2">
                         <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
@@ -161,23 +155,44 @@ export default function CategoriesPage() {
                         {catDesc}
                       </p>
 
-                      {/* الفئات الفرعية الشجرية (Subcategories) */}
                       {cat.subCategories && cat.subCategories.length > 0 && (
                         <div className="pt-3 border-t border-slate-100">
                           <p className="text-[11px] font-bold text-slate-400 mb-2">
                             {t("subcategories")}
                           </p>
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="space-y-2">
                             {cat.subCategories.map((sub, idx) => {
-                              const subName = getLocalized(sub, "name") || sub.nameAr;
+                              const subName =
+                                getLocalized(sub, "name") || sub.nameAr;
                               return (
-                                <Link
-                                  key={idx}
-                                  href={`/category/${cat.slug}?sub=${encodeURIComponent(sub.slug)}`}
-                                  className="bg-slate-50 hover:bg-teal-50 hover:text-brand-deep text-slate-600 text-xs px-2.5 py-1 rounded-lg border border-slate-200/60 transition-colors"
-                                >
-                                  {subName}
-                                </Link>
+                                <div key={idx} className="bg-slate-50/70 p-2 rounded-xl border border-slate-100 space-y-1.5">
+                                  <Link
+                                    href={`/category/${cat.slug}?sub=${encodeURIComponent(sub.slug)}`}
+                                    className="hover:text-brand-deep text-slate-800 text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
+                                    <span>{subName}</span>
+                                  </Link>
+
+                                  {sub.subCategories && sub.subCategories.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pr-3">
+                                      {sub.subCategories.map((subSub, ssIdx) => {
+                                        const subSubName =
+                                          getLocalized(subSub, "name") ||
+                                          subSub.nameAr;
+                                        return (
+                                          <Link
+                                            key={ssIdx}
+                                            href={`/category/${cat.slug}?sub=${encodeURIComponent(subSub.slug)}`}
+                                            className="text-[10px] bg-white text-slate-500 hover:text-brand-deep px-2 py-0.5 rounded-md border border-slate-200/70 transition-colors shadow-2xs font-medium"
+                                          >
+                                            {subSubName}
+                                          </Link>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
                               );
                             })}
                           </div>
@@ -186,7 +201,6 @@ export default function CategoriesPage() {
                     </div>
                   </div>
 
-                  {/* زر الانتقال للتصنيف */}
                   <div className="p-4 bg-slate-50/70 border-t border-slate-100 mt-auto">
                     <Link
                       href={`/category/${cat.slug}`}

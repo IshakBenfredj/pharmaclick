@@ -1,9 +1,6 @@
 import mongoose from 'mongoose';
 
-/**
- * Global is used here to maintain a cached connection across hot reloads in development
- * and across serverless function invocations in production (e.g. Vercel).
- */
+// Cache connection across HMR in dev and serverless invocations
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;

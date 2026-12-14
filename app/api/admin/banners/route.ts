@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Banner } from '@/models';
+import { deleteUnreferencedR2Images } from '@/lib/r2Cleanup';
 
 export const dynamic = 'force-dynamic';
 
-// 1. GET: جلب جميع اللافتات الإعلانية للوحة التحكم
 export async function GET() {
   try {
     if (process.env.MONGODB_URI) {
@@ -51,7 +51,6 @@ export async function GET() {
   }
 }
 
-// 2. POST: إنشاء لافتة إعلانية جديدة
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -149,7 +148,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// 3. PATCH: تحديث لافتة أو تغيير حالتها / ترتيبها
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
@@ -208,7 +206,6 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-// 4. DELETE: حذف لافتة إعلانية
 export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -223,10 +220,16 @@ export async function DELETE(req: NextRequest) {
 
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-      await Banner.findByIdAndDelete(id);
+      const banner = await Banner.findById(id).lean();
+      if (banner) {
+        const imagesToDelete = [banner.imageUrlDesktop, banner.imageUrlMobile].filter(Boolean);
+        await Banner.findByIdAndDelete(id);
+        await deleteUnreferencedR2Images(imagesToDelete);
+      }
+
       return NextResponse.json({
         success: true,
-        message: 'تم حذف اللافتة الإعلانية بنجاح',
+        message: 'تم حذف اللافتة الإعلانية وصورها بنجاح من قاعدة البيانات و R2',
       });
     }
 

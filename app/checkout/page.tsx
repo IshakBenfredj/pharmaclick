@@ -25,6 +25,7 @@ import {
   ALGERIA_WILAYAS,
   calculateShippingFee,
   getWilayaByCode,
+  getCommunesByWilayaCode,
   TOTAL_ALGERIA_WILAYAS,
 } from "@/lib/constants/wilayas";
 
@@ -42,22 +43,26 @@ export default function CheckoutPage() {
 
   const { t, direction, language } = useLanguage();
 
-  // Form states
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [alternativePhone, setAlternativePhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [wilayaCode, setWilayaCode] = useState<number>(16); // Alger
+  const [wilayaCode, setWilayaCode] = useState<number>(16);
   const [commune, setCommune] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
   const [deliveryType, setDeliveryType] = useState<"home" | "desk">("home");
   const [customerNotes, setCustomerNotes] = useState("");
 
-  // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const selectedWilaya = getWilayaByCode(wilayaCode) || ALGERIA_WILAYAS[0];
+  const availableCommunes = getCommunesByWilayaCode(wilayaCode);
+
+  const handleWilayaChange = (code: number) => {
+    setWilayaCode(code);
+    setCommune("");
+  };
+
   const shippingFee = calculateShippingFee(wilayaCode, deliveryType, subtotal, {
     isEnabled: isFreeShippingEnabled,
     threshold: freeShippingThreshold,
@@ -70,14 +75,13 @@ export default function CheckoutPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    // Validations
     if (!fullName.trim() || fullName.trim().length < 3) {
       setErrorMessage(
         language === "fr"
           ? "Veuillez entrer votre nom complet (au moins 3 caractères)"
           : language === "en"
-          ? "Please enter your full name (at least 3 characters)"
-          : "يرجى إدخال الاسم واللقب بشكل صحيح (على الأقل 3 أحرف)"
+            ? "Please enter your full name (at least 3 characters)"
+            : "يرجى إدخال الاسم واللقب بشكل صحيح (على الأقل 3 أحرف)",
       );
       return;
     }
@@ -89,8 +93,8 @@ export default function CheckoutPage() {
         language === "fr"
           ? "Veuillez entrer un numéro de téléphone algérien valide (10 chiffres commençant par 05, 06 ou 07)"
           : language === "en"
-          ? "Please enter a valid Algerian phone number (10 digits starting with 05, 06 or 07)"
-          : "يرجى إدخال رقم هاتف جزائري صحيح مكون من 10 أرقام (يبدأ بـ 05 أو 06 أو 07)"
+            ? "Please enter a valid Algerian phone number (10 digits starting with 05, 06 or 07)"
+            : "يرجى إدخال رقم هاتف جزائري صحيح مكون من 10 أرقام (يبدأ بـ 05 أو 06 أو 07)",
       );
       return;
     }
@@ -102,8 +106,8 @@ export default function CheckoutPage() {
           language === "fr"
             ? "Le numéro secondaire n'est pas valide. Vérifiez-le ou laissez-le vide."
             : language === "en"
-            ? "Secondary phone is invalid. Please verify or leave it empty."
-            : "رقم الهاتف الاحتياطي غير صالح. يرجى التأكد منه أو تركه فارغاً."
+              ? "Secondary phone is invalid. Please verify or leave it empty."
+              : "رقم الهاتف الاحتياطي غير صالح. يرجى التأكد منه أو تركه فارغاً.",
         );
         return;
       }
@@ -114,8 +118,8 @@ export default function CheckoutPage() {
         language === "fr"
           ? "Veuillez indiquer le nom de la commune"
           : language === "en"
-          ? "Please enter your commune / city"
-          : "يرجى إدخال اسم البلدية"
+            ? "Please enter your commune / city"
+            : "يرجى إدخال اسم البلدية",
       );
       return;
     }
@@ -128,8 +132,8 @@ export default function CheckoutPage() {
         language === "fr"
           ? "Veuillez préciser votre adresse détaillée pour la livraison à domicile"
           : language === "en"
-          ? "Please enter detailed street address for home delivery"
-          : "يرجى إدخال تفاصيل العنوان أو الحي للتوصيل المنزلي"
+            ? "Please enter detailed street address for home delivery"
+            : "يرجى إدخال تفاصيل العنوان أو الحي للتوصيل المنزلي",
       );
       return;
     }
@@ -139,8 +143,8 @@ export default function CheckoutPage() {
         language === "fr"
           ? "Votre panier est vide !"
           : language === "en"
-          ? "Your cart is empty!"
-          : "سلة مشترياتك فارغة! يرجى إضافة مستحضرات قبل إتمام الطلب."
+            ? "Your cart is empty!"
+            : "سلة مشترياتك فارغة! يرجى إضافة مستحضرات قبل إتمام الطلب.",
       );
       return;
     }
@@ -158,13 +162,14 @@ export default function CheckoutPage() {
             fullName: fullName.trim(),
             phone: cleanPhone,
             alternativePhone: alternativePhone.trim() || undefined,
-            email: email.trim() || undefined,
           },
           shippingAddress: {
             wilayaCode: selectedWilaya.code,
             wilayaName: selectedWilaya.nameAr,
             commune: commune.trim(),
-            streetAddress: streetAddress.trim() || (language === "ar" ? "مكتب التوزيع" : "Stop Desk"),
+            streetAddress:
+              streetAddress.trim() ||
+              (language === "ar" ? "مكتب التوزيع" : "Stop Desk"),
             deliveryType,
           },
           items: items.map((item) => ({
@@ -184,11 +189,13 @@ export default function CheckoutPage() {
 
       if (!response.ok || !data.success) {
         throw new Error(
-          data.message || (language === "fr" ? "Erreur de validation de la commande" : "فشل في إرسال الطلب، يرجى المحاولة مرة أخرى")
+          data.message ||
+            (language === "fr"
+              ? "Erreur de validation de la commande"
+              : "فشل في إرسال الطلب، يرجى المحاولة مرة أخرى"),
         );
       }
 
-      // Success: Clear cart & navigate to success page
       clearCart();
       router.push(
         `/checkout/success?orderNumber=${encodeURIComponent(data.orderNumber)}&total=${encodeURIComponent(
@@ -199,7 +206,10 @@ export default function CheckoutPage() {
       );
     } catch (err: any) {
       setErrorMessage(
-        err.message || (language === "fr" ? "Erreur réseau, veuillez réessayer" : "حدث خطأ في الاتصال، يرجى المحاولة مجدداً")
+        err.message ||
+          (language === "fr"
+            ? "Erreur réseau, veuillez réessayer"
+            : "حدث خطأ في الاتصال، يرجى المحاولة مجدداً"),
       );
       setIsSubmitting(false);
     }
@@ -223,9 +233,7 @@ export default function CheckoutPage() {
           <h2 className="text-2xl font-bold text-slate-800">
             {t("cartEmptyTitle")}
           </h2>
-          <p className="text-sm text-slate-500">
-            {t("cartEmptyDesc")}
-          </p>
+          <p className="text-sm text-slate-500">{t("cartEmptyDesc")}</p>
           <Link
             href="/categories"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-deep text-white font-bold text-sm hover:opacity-95 transition-all shadow-md cursor-pointer"
@@ -241,7 +249,6 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-slate-50/70 py-8 lg:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb & Title */}
         <div className="mb-6 text-start">
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
             <Link href="/" className="hover:text-brand-deep transition-colors">
@@ -268,7 +275,6 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        {/* Error Alert */}
         {errorMessage && (
           <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-3 text-sm animate-shake text-start">
             <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
@@ -278,9 +284,7 @@ export default function CheckoutPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-start">
-            {/* Form Fields Column */}
             <div className="lg:col-span-7 space-y-6">
-              {/* Step 1: Customer Contact */}
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-5">
                 <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
                   <div className="w-9 h-9 rounded-xl bg-brand-deep/10 text-brand-deep flex items-center justify-center font-bold text-sm">
@@ -295,7 +299,6 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Full Name */}
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
                       {t("checkoutFullName")}{" "}
@@ -304,14 +307,19 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Yasmine Belkacem"
+                      placeholder={
+                        language === "fr"
+                          ? "Nom et prénom..."
+                          : language === "en"
+                            ? "Full name..."
+                            : "الاسم واللقب الكامل..."
+                      }
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium"
                     />
                   </div>
 
-                  {/* Phone */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
                       {t("checkoutPhone")}{" "}
@@ -322,7 +330,7 @@ export default function CheckoutPage() {
                         type="tel"
                         required
                         dir="ltr"
-                        placeholder="0550123456"
+                        placeholder="05XX XX XX XX / 06XX / 07XX"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-bold tracking-wider text-start"
@@ -330,7 +338,6 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  {/* Alternative Phone */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
                       {t("checkoutAltPhone")}
@@ -338,31 +345,21 @@ export default function CheckoutPage() {
                     <input
                       type="tel"
                       dir="ltr"
-                      placeholder="0661987654"
+                      placeholder={
+                        language === "fr"
+                          ? "06XX XX XX XX (optionnel)"
+                          : language === "en"
+                            ? "06XX XX XX XX (optional)"
+                            : "06XX XX XX XX (اختياري)"
+                      }
                       value={alternativePhone}
                       onChange={(e) => setAlternativePhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium text-start"
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      {t("checkoutEmailOptional")}
-                    </label>
-                    <input
-                      type="email"
-                      dir="ltr"
-                      placeholder="name@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium text-start"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Step 2: Shipping Address */}
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-5">
                 <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
                   <div className="w-9 h-9 rounded-xl bg-brand-deep/10 text-brand-deep flex items-center justify-center font-bold text-sm">
@@ -371,37 +368,40 @@ export default function CheckoutPage() {
                   <div>
                     <h2 className="font-bold text-base text-slate-900 flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-brand-teal" />
-                      {t("checkoutAddressTitle")} ({TOTAL_ALGERIA_WILAYAS} Wilayas)
+                      {t("checkoutAddressTitle")} ({TOTAL_ALGERIA_WILAYAS}{" "}
+                      Wilayas)
                     </h2>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  {/* Wilaya Dropdown */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      {t("checkoutWilaya")} <span className="text-red-500">*</span>
+                      {t("checkoutWilaya")}{" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={wilayaCode}
-                      onChange={(e) => setWilayaCode(Number(e.target.value))}
+                      onChange={(e) =>
+                        handleWilayaChange(Number(e.target.value))
+                      }
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
                     >
                       {ALGERIA_WILAYAS.map((w) => (
                         <option key={w.code} value={w.code}>
-                          {w.code} - {language === "ar" ? w.nameAr : (w.nameFr || w.nameAr)}
+                          {w.code} -{" "}
+                          {language === "ar" ? w.nameAr : w.nameFr || w.nameAr}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  {/* Delivery Type Option */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-2">
-                      {t("checkoutDeliveryType")} <span className="text-red-500">*</span>
+                      {t("checkoutDeliveryType")}{" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {/* Home Delivery */}
                       <label
                         onClick={() => setDeliveryType("home")}
                         className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
@@ -435,7 +435,6 @@ export default function CheckoutPage() {
                         </div>
                       </label>
 
-                      {/* Desk Delivery */}
                       <label
                         onClick={() => setDeliveryType("desk")}
                         className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
@@ -471,54 +470,64 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  {/* Commune */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      {t("checkoutCommune")} <span className="text-red-500">*</span>
+                      {t("checkoutCommune")}{" "}
+                      <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="text"
+                    <select
                       required
-                      placeholder="e.g. Dely Ibrahim"
                       value={commune}
                       onChange={(e) => setCommune(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium"
-                    />
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-semibold"
+                    >
+                      <option value="" disabled>
+                        {language === "fr"
+                          ? "-- Choisissez la commune --"
+                          : language === "en"
+                            ? "-- Select commune --"
+                            : "-- اختر البلدية --"}
+                      </option>
+                      {availableCommunes.map((c) => {
+                        const val = language === "ar" ? c.arabic : c.ascii;
+                        const displayLabel =
+                          language === "ar"
+                            ? `${c.arabic} (${c.ascii})`
+                            : `${c.ascii} (${c.arabic})`;
+                        return (
+                          <option key={`${wilayaCode}-${c.ascii}`} value={val}>
+                            {displayLabel}
+                          </option>
+                        );
+                      })}
+                    </select>
                   </div>
 
-                  {/* Street Address */}
                   {deliveryType === "home" && (
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        {t("checkoutStreet")} <span className="text-red-500">*</span>
+                        {t("checkoutStreet")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
                         required={deliveryType === "home"}
-                        placeholder="Street, Building No, Apt"
+                        placeholder={
+                          language === "fr"
+                            ? "Nom du quartier, N° de rue, ou repère..."
+                            : language === "en"
+                              ? "Neighborhood, street number, or nearby landmark..."
+                              : "اسم الحي، رقم الشارع، أو معلم قريب..."
+                        }
                         value={streetAddress}
                         onChange={(e) => setStreetAddress(e.target.value)}
                         className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium"
                       />
                     </div>
                   )}
-
-                  {/* Delivery timeframe note */}
-                  <div className="p-3.5 rounded-2xl bg-brand-turquoise/5 border border-brand-turquoise/20 flex items-center justify-between text-xs text-slate-700">
-                    <span className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-brand-teal" />
-                      <span>
-                        <strong>{language === "ar" ? selectedWilaya.nameAr : (selectedWilaya.nameFr || selectedWilaya.nameAr)}</strong>:
-                      </span>
-                    </span>
-                    <strong className="text-brand-deep font-bold">
-                      {selectedWilaya.estimatedDays}
-                    </strong>
-                  </div>
                 </div>
               </div>
 
-              {/* Step 3: Payment Method */}
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-4">
                 <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
                   <div className="w-9 h-9 rounded-xl bg-brand-deep/10 text-brand-deep flex items-center justify-center font-bold text-sm">
@@ -547,7 +556,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Step 4: Notes */}
               <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
                 <label className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-2">
                   <FileText className="w-4 h-4 text-slate-400" />
@@ -555,7 +563,13 @@ export default function CheckoutPage() {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="..."
+                  placeholder={
+                    language === "fr"
+                      ? "Remarques éventuelles sur la livraison..."
+                      : language === "en"
+                        ? "Any delivery instructions..."
+                        : "أي ملاحظات إضافية بخصوص عنوانك أو وقت التسليم..."
+                  }
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50/50 text-slate-800 text-sm font-medium"
@@ -563,7 +577,6 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Order Review Sidebar */}
             <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
               <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-lg shadow-slate-100/50 space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -579,7 +592,6 @@ export default function CheckoutPage() {
                   </Link>
                 </div>
 
-                {/* Items Thumbnails List */}
                 <div className="max-h-64 overflow-y-auto space-y-3 pr-1 divide-y divide-slate-50">
                   {items.map((item) => (
                     <div key={item.id} className="pt-2 flex items-center gap-3">
@@ -618,7 +630,6 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
-                {/* Breakdown Costs */}
                 <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs text-slate-600">
                   <div className="flex items-center justify-between">
                     <span>{t("cartSubtotal")}:</span>
@@ -630,7 +641,9 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between">
                     <span>
                       {t("cartShippingFee")} (
-                      {language === "ar" ? selectedWilaya.nameAr : (selectedWilaya.nameFr || selectedWilaya.nameAr)}
+                      {language === "ar"
+                        ? selectedWilaya.nameAr
+                        : selectedWilaya.nameFr || selectedWilaya.nameAr}
                       ):
                     </span>
                     <span className="font-bold text-slate-900">
@@ -656,7 +669,6 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Submit CTA */}
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -675,7 +687,6 @@ export default function CheckoutPage() {
                   )}
                 </button>
 
-                {/* Guarantees */}
                 <div className="pt-2 space-y-2 text-[11px] text-slate-500 border-t border-slate-100">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-brand-green shrink-0" />

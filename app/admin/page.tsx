@@ -120,7 +120,10 @@ export default function AdminDashboardPage() {
 
         if (categoriesRes.ok) {
           const categoriesData = await categoriesRes.json();
-          if (categoriesData.success && Array.isArray(categoriesData.categories)) {
+          if (
+            categoriesData.success &&
+            Array.isArray(categoriesData.categories)
+          ) {
             setStats((prev) => ({
               ...prev,
               totalCategories: categoriesData.categories.length,
@@ -172,7 +175,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
-      {/* Top Welcome & Fast Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <span className="text-xs font-extrabold text-brand-teal uppercase tracking-wider block mb-1">
@@ -206,9 +208,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {/* Total Revenue */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">
@@ -223,14 +223,9 @@ export default function AdminDashboardPage() {
               {stats.totalSales.toLocaleString("ar-DZ")}{" "}
               <span className="text-sm font-bold text-slate-500">دج</span>
             </div>
-            <p className="text-[11px] text-emerald-600 font-bold flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>+18.4% مقارنة بالشهر السابق</span>
-            </p>
           </div>
         </div>
 
-        {/* Total Orders */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">
@@ -254,7 +249,6 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Total Products */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">
@@ -274,7 +268,6 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Low Stock Alerts */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">
@@ -295,9 +288,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Main Grid: Recent Orders & Quick Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Recent Orders Table (8 cols) */}
         <div className="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -383,9 +374,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Quick System & Catalog Status (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Fast Navigation Shortcut Cards */}
           <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
             <h3 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-3">
               إجراءات سريعة
@@ -432,7 +421,6 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* National Coverage Status Box */}
           <div className="bg-linear-to-br from-brand-deep to-brand-teal text-white rounded-3xl p-6 shadow-md space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-brand-turquoise bg-white/10 px-2.5 py-1 rounded-full">

@@ -117,7 +117,6 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     );
   }
 
-  // Default compact variant (Header main bar)
   return (
     <div className="relative inline-block text-left" ref={containerRef}>
       <button

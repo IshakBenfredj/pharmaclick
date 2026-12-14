@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Product, Category, Brand } from '@/models';
+import { deleteUnreferencedR2Images } from '@/lib/r2Cleanup';
+import { createSlug } from '@/lib/slug';
 
 export async function GET(req: NextRequest) {
   try {
@@ -60,7 +62,7 @@ export async function GET(req: NextRequest) {
           nameFr: p.nameFr || '',
           nameEn: p.nameEn || '',
           slug: p.slug,
-          brand: p.brand?.name || (typeof p.brand === 'string' ? p.brand : 'PharmaClick'),
+          brand: p.brand?.name || (typeof p.brand === 'string' ? p.brand : ''),
           brandId: p.brand?._id?.toString() || p.brand?.slug || '',
           category:
             p.category?.nameAr ||
@@ -106,6 +108,7 @@ export async function POST(req: NextRequest) {
       stockQuantity,
       sizeOrVolume,
       imageUrl,
+      additionalImages = [],
       summary,
       shortDescriptionFr,
       shortDescriptionEn,
@@ -138,14 +141,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanSlug =
-      slug ||
-      name
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-') ||
-      `prod-${Date.now()}`;
+    const cleanSlug = createSlug(slug || name, 'prod');
 
     const discountPercentage =
       originalPrice && originalPrice > price
@@ -157,6 +153,7 @@ export async function POST(req: NextRequest) {
 
     let resolvedCategoryId = new mongoose.Types.ObjectId();
     let resolvedSubCategoryId: mongoose.Types.ObjectId | undefined = undefined;
+    let resolvedSubSubCategoryId: mongoose.Types.ObjectId | undefined = undefined;
     let resolvedBrandId: mongoose.Types.ObjectId | undefined = undefined;
 
     if (process.env.MONGODB_URI) {
@@ -188,6 +185,20 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const subSubVal = body.subSubCategory || body.subSubCategorySlug;
+      if (subSubVal) {
+        const subSubCatDoc = await Category.findOne({
+          $or: [
+            ...(mongoose.Types.ObjectId.isValid(subSubVal) ? [{ _id: subSubVal }] : []),
+            { slug: subSubVal },
+            { nameAr: subSubVal },
+          ],
+        }).lean();
+        if (subSubCatDoc) {
+          resolvedSubSubCategoryId = subSubCatDoc._id as mongoose.Types.ObjectId;
+        }
+      }
+
       if (brand) {
         const brandDoc = await Brand.findOne({
           $or: [
@@ -210,6 +221,7 @@ export async function POST(req: NextRequest) {
       slug: cleanSlug,
       category: resolvedCategoryId,
       ...(resolvedSubCategoryId ? { subCategory: resolvedSubCategoryId } : {}),
+      ...(resolvedSubSubCategoryId ? { subSubCategory: resolvedSubSubCategoryId } : {}),
       ...(resolvedBrandId ? { brand: resolvedBrandId } : {}),
       price: Number(price),
       originalPrice: originalPrice ? Number(originalPrice) : undefined,
@@ -218,20 +230,31 @@ export async function POST(req: NextRequest) {
       inStock: Boolean(inStock),
       isFeatured: Boolean(isFeatured),
       tags: Array.isArray(tags) ? tags : [],
-      images: [{ url: imageUrl.trim(), alt: name, isPrimary: true }],
+      images: [
+        { url: imageUrl.trim(), alt: name.trim(), isPrimary: true },
+        ...(Array.isArray(additionalImages)
+          ? additionalImages
+              .filter((u: any) => typeof u === 'string' && u.trim().length > 0 && u.trim() !== imageUrl.trim())
+              .map((u: string) => ({
+                url: u.trim(),
+                alt: name.trim(),
+                isPrimary: false,
+              }))
+          : []),
+      ],
       sizeOrVolume: sizeOrVolume?.trim() || '',
       shortDescription: (summary || sizeOrVolume || '').trim(),
       shortDescriptionAr: (summary || sizeOrVolume || '').trim(),
       shortDescriptionFr: shortDescriptionFr?.trim() || '',
       shortDescriptionEn: shortDescriptionEn?.trim() || '',
-      description: description || name,
-      descriptionAr: description || name,
+      description: (description || '').trim(),
+      descriptionAr: (description || '').trim(),
       descriptionFr: descriptionFr?.trim() || '',
       descriptionEn: descriptionEn?.trim() || '',
-      usageInstructions: resolvedUsage || 'يرجى اتباع تعليمات الاستخدام المدونة على العبوة بدقة.',
+      usageInstructions: resolvedUsage || '',
       usageInstructionsFr: usageInstructionsFr?.trim() || '',
       usageInstructionsEn: usageInstructionsEn?.trim() || '',
-      healthWarnings: resolvedWarnings || 'للاستعمال الخارجي فقط. يحفظ بعيداً عن متناول الأطفال.',
+      healthWarnings: resolvedWarnings || '',
       healthWarningsFr: healthWarningsFr?.trim() || '',
       healthWarningsEn: healthWarningsEn?.trim() || '',
       isOnlineVisible: true,
@@ -280,10 +303,18 @@ export async function DELETE(req: NextRequest) {
     if (process.env.MONGODB_URI && mongoose.Types.ObjectId.isValid(id)) {
       try {
         await connectToDatabase();
-        await Product.findByIdAndDelete(id);
+        const prod = await Product.findById(id).lean();
+        if (prod) {
+          const images = (prod.images || []).map((img: any) =>
+            typeof img === 'string' ? img : img?.url
+          );
+          await Product.findByIdAndDelete(id);
+          await deleteUnreferencedR2Images(images);
+        }
+
         return NextResponse.json({
           success: true,
-          message: 'تم حذف المستحضر بنجاح من قاعدة البيانات',
+          message: 'تم حذف المستحضر وصوره بنجاح من قاعدة البيانات و R2',
         });
       } catch (dbErr: any) {
         console.warn('MongoDB delete error:', dbErr);

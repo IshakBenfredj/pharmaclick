@@ -20,7 +20,6 @@ export default function PwaInstallPrompt() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Check if already in standalone mode
     if (typeof window !== "undefined") {
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
@@ -32,7 +31,6 @@ export default function PwaInstallPrompt() {
         return;
       }
 
-      // Check if user dismissed recently (e.g. within 7 days)
       const dismissedUntil = localStorage.getItem(
         "pwa_install_dismissed_until",
       );
@@ -83,7 +81,6 @@ export default function PwaInstallPrompt() {
 
   const handleDismiss = () => {
     setIsVisible(false);
-    // Dismiss for 7 days
     const sevenDaysLater = Date.now() + 7 * 24 * 60 * 60 * 1000;
     localStorage.setItem(
       "pwa_install_dismissed_until",
@@ -98,10 +95,8 @@ export default function PwaInstallPrompt() {
   return (
     <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
       <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl shadow-sky-950/20 border border-sky-100 p-4 sm:p-5 relative overflow-hidden">
-        {/* Glow accent */}
         <div className="absolute -top-12 -left-12 w-28 h-28 bg-brand-deep/10 rounded-full blur-xl pointer-events-none" />
 
-        {/* Close Button */}
         <button
           onClick={handleDismiss}
           className="absolute top-3 left-3 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors"
@@ -111,7 +106,6 @@ export default function PwaInstallPrompt() {
         </button>
 
         <div className="flex items-start gap-3.5 pl-6">
-          {/* Logo icon */}
           <div className="relative w-12 h-12 rounded-2xl bg-linear-pharma p-0.5 shrink-0 shadow-md shadow-brand-deep/20 flex items-center justify-center overflow-hidden">
             <Image
               src="/logo.png"
@@ -152,7 +146,6 @@ export default function PwaInstallPrompt() {
           </div>
         </div>
 
-        {/* Actions */}
         <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
           <button
             onClick={handleInstallClick}

@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Category, Product } from "@/models";
+import { safeDecodeSlug } from "@/lib/slug";
 import {
   CategoryViewClient,
   CategoryDetailData,
@@ -19,21 +20,25 @@ interface CategoryPageProps {
 
 export async function generateMetadata({ params }: CategoryPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   let categoryName = "القسم";
-  let description = "تصفح مستحضرات العناية والصحة المعتمدة في PharmaClick مع توصيل لكافة الـ 69 ولاية.";
+  let description =
+    "تصفح مستحضرات العناية والصحة المعتمدة في PharmaClick مع توصيل لكافة الـ 69 ولاية.";
   let image = "/images/default-cat.webp";
 
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
-      const catDoc: any = await Category.findOne({ slug, isActive: { $ne: false } }).lean();
+      const catDoc: any = await Category.findOne({
+        $or: [{ slug: decodedSlug }, { slug }],
+        isActive: { $ne: false },
+      }).lean();
       if (catDoc) {
         categoryName = catDoc.nameAr;
         if (catDoc.descriptionAr) description = catDoc.descriptionAr;
         if (catDoc.image) image = catDoc.image;
       }
     } catch {
-      // ignore
     }
   }
 
@@ -62,32 +67,49 @@ export default async function CategoryDetailPage({
   searchParams,
 }: CategoryPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   const search = searchParams ? await searchParams : {};
-  let autoSelectSub = search?.sub;
+  let autoSelectSub = search?.sub ? safeDecodeSlug(search.sub) : undefined;
 
   let categoryData: CategoryDetailData | null = null;
   let childIds: any[] = [];
   let childSlugs: string[] = [];
   let childNames: string[] = [];
 
-  // 1. محاولة جلب التصنيف من MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
 
-      let catDoc: any = await Category.findOne({ slug, isActive: { $ne: false } })
-        .populate("subCategories")
+      let catDoc: any = await Category.findOne({
+        $or: [{ slug: decodedSlug }, { slug }],
+        isActive: { $ne: false },
+      })
+        .populate({
+          path: "subCategories",
+          populate: {
+            path: "subCategories",
+          },
+        })
         .lean();
 
-      // في حال كان الـ slug لقسم فرعي وليس رئيسياً
       if (catDoc && catDoc.parentCategory) {
-        const parent: any = await Category.findById(catDoc.parentCategory)
-          .populate("subCategories")
-          .lean();
-        if (parent) {
-          autoSelectSub = catDoc.slug;
-          catDoc = parent;
+        autoSelectSub = catDoc.slug;
+        let current = catDoc;
+        let depth = 0;
+        while (current.parentCategory && depth < 5) {
+          const p: any = await Category.findById(current.parentCategory).lean();
+          if (!p) break;
+          current = p;
+          depth++;
         }
+        catDoc = await Category.findById(current._id)
+          .populate({
+            path: "subCategories",
+            populate: {
+              path: "subCategories",
+            },
+          })
+          .lean();
       }
 
       if (catDoc) {
@@ -112,12 +134,33 @@ export default async function CategoryDetailPage({
             descriptionAr: s.descriptionAr,
             descriptionFr: s.descriptionFr,
             descriptionEn: s.descriptionEn,
+            subCategories: (s.subCategories || []).map((ss: any) => ({
+              _id: ss._id?.toString(),
+              nameAr: ss.nameAr,
+              nameFr: ss.nameFr,
+              nameEn: ss.nameEn,
+              slug: ss.slug,
+              image: ss.image,
+              descriptionAr: ss.descriptionAr,
+              descriptionFr: ss.descriptionFr,
+              descriptionEn: ss.descriptionEn,
+            })),
           })),
         };
 
-        childIds = (catDoc.subCategories || []).map((s: any) => s._id);
-        childSlugs = (categoryData.subCategories || []).map((s) => s.slug);
-        childNames = (categoryData.subCategories || []).map((s) => s.nameAr);
+        childIds = [];
+        childSlugs = [];
+        childNames = [];
+        for (const sub of catDoc.subCategories || []) {
+          childIds.push(sub._id);
+          childSlugs.push(sub.slug);
+          childNames.push(sub.nameAr);
+          for (const subSub of sub.subCategories || []) {
+            childIds.push(subSub._id);
+            childSlugs.push(subSub.slug);
+            childNames.push(subSub.nameAr);
+          }
+        }
       }
     } catch (err) {
       console.error("Error fetching category from MongoDB:", err);
@@ -128,7 +171,6 @@ export default async function CategoryDetailPage({
     notFound();
   }
 
-  // 3. جلب كافة منتجات الفئة الأب + منتجات كافة الأبناء معاً
   let productsList: CategoryProductItem[] = [];
 
   if (process.env.MONGODB_URI) {
@@ -142,6 +184,7 @@ export default async function CategoryDetailPage({
 
       if (childIds.length > 0) {
         queryConditions.push({ subCategory: { $in: childIds } });
+        queryConditions.push({ subSubCategory: { $in: childIds } });
         queryConditions.push({ category: { $in: childIds } });
       }
 
@@ -161,15 +204,13 @@ export default async function CategoryDetailPage({
 
       if (dbProds && dbProds.length > 0) {
         productsList = dbProds.map((p: any) => {
-          const subCatSlug =
-            p.subCategory?.slug || p.subCategorySlug || "";
+          const subCatSlug = p.subCategory?.slug || p.subCategorySlug || "";
           const subCatName =
             p.subCategory?.nameAr ||
             (typeof p.subCategory === "string" ? p.subCategory : "");
 
           const isChild =
-            childSlugs.includes(subCatSlug) ||
-            childNames.includes(subCatName);
+            childSlugs.includes(subCatSlug) || childNames.includes(subCatName);
 
           const isDirectParent = !isChild || !subCatSlug;
 

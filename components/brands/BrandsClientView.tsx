@@ -45,7 +45,6 @@ export function BrandsClientView({ brands }: BrandsClientViewProps) {
 
   return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* مسار التنقل */}
       <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-brand-deep transition-colors">
           {t("home")}
@@ -56,7 +55,6 @@ export function BrandsClientView({ brands }: BrandsClientViewProps) {
         </span>
       </div>
 
-      {/* رأس الصفحة */}
       <div className="bg-linear-to-l from-brand-deep to-brand-teal text-white p-6 sm:p-10 rounded-3xl mb-10 shadow-lg relative overflow-hidden">
         <div className="max-w-2xl relative z-10 text-start">
           <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-brand-lime mb-3">
@@ -72,7 +70,6 @@ export function BrandsClientView({ brands }: BrandsClientViewProps) {
         </div>
       </div>
 
-      {/* شريط البحث في الماركات */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
           <input
@@ -99,7 +96,6 @@ export function BrandsClientView({ brands }: BrandsClientViewProps) {
         </div>
       </div>
 
-      {/* شبكة الماركات */}
       {filteredBrands.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBrands.map((brand) => {

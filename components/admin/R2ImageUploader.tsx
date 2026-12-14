@@ -10,19 +10,35 @@ import {
   FileImage,
   Loader2,
   ExternalLink,
-  Link2,
 } from 'lucide-react';
 
 interface R2ImageUploaderProps {
   currentImageUrl?: string;
   onUploaded: (url: string) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
   folder?: string;
   label?: string;
 }
 
+const discardR2Images = (urls: string[]) => {
+  const valid = urls.filter((u) => u && typeof u === 'string' && u.startsWith('http'));
+  if (valid.length === 0) return;
+  try {
+    fetch('/api/upload/discard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: valid }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (err) {
+    console.warn('Failed to discard R2 images:', err);
+  }
+};
+
 export function R2ImageUploader({
   currentImageUrl = '',
   onUploaded,
+  onUploadingChange,
   folder = 'products',
   label = 'صورة المستحضر',
 }: R2ImageUploaderProps) {
@@ -36,18 +52,32 @@ export function R2ImageUploader({
     text: string;
   } | null>(null);
 
-  // Sync internal state when external currentImageUrl changes
+  React.useEffect(() => {
+    onUploadingChange?.(isUploading);
+  }, [isUploading, onUploadingChange]);
+
+  const newlyUploadedUrlsRef = useRef<string[]>([]);
+
   React.useEffect(() => {
     setPreviewUrl(currentImageUrl || '');
     setManualUrl(currentImageUrl || '');
   }, [currentImageUrl]);
+
+  // Discard uncommitted R2 uploads when leaving the form without saving
+  React.useEffect(() => {
+    return () => {
+      if (newlyUploadedUrlsRef.current.length > 0) {
+        discardR2Images(newlyUploadedUrlsRef.current);
+      }
+    };
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadFileViaPresignedUrl(file);
+    await uploadFileToR2(file);
   };
 
   const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
@@ -55,7 +85,7 @@ export function R2ImageUploader({
     e.stopPropagation();
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
-    await uploadFileViaPresignedUrl(file);
+    await uploadFileToR2(file);
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -63,21 +93,20 @@ export function R2ImageUploader({
     e.stopPropagation();
   };
 
-  const uploadFileViaPresignedUrl = async (file: File) => {
+  const uploadFileToR2 = async (file: File) => {
     setIsUploading(true);
-    setUploadProgress(15);
+    setUploadProgress(20);
     setStatusMessage(null);
 
-    // التحقق الأمني من الحجم والامتداد (الحد الأقصى 10MB)
-    const MAX_SIZE = 10 * 1024 * 1024;
-    const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+    const MAX_SIZE = 25 * 1024 * 1024;
+    const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'svg', 'gif', 'avif', 'jfif'];
     const ext = file.name.split('.').pop()?.toLowerCase() || '';
 
     if (!allowedExts.includes(ext)) {
       setIsUploading(false);
       setStatusMessage({
         type: 'error',
-        text: `امتداد الملف غير مدعوم (.${ext}). يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP فقط.`,
+        text: `امتداد الملف غير مدعوم (.${ext}). يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP أو SVG فقط.`,
       });
       return;
     }
@@ -86,79 +115,48 @@ export function R2ImageUploader({
       setIsUploading(false);
       setStatusMessage({
         type: 'error',
-        text: `حجم الصورة (${(file.size / (1024 * 1024)).toFixed(1)} ميجابايت) يتجاوز الحد الأقصى المسموح به (10 ميجابايت).`,
+        text: `حجم الصورة (${(file.size / (1024 * 1024)).toFixed(1)} ميجابايت) يتجاوز الحد الأقصى المسموح به (25 ميجابايت).`,
       });
       return;
     }
 
-    // Create immediate local preview
-    const localBlob = URL.createObjectURL(file);
-    setPreviewUrl(localBlob);
-
     try {
-      // Step 1: Request Pre-signed PUT URL from backend
-      setUploadProgress(30);
-      const presignedRes = await fetch('/api/upload/presigned-url', {
+      setUploadProgress(45);
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', folder);
+
+      const res = await fetch('/api/upload/presigned-url', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type || 'image/jpeg',
-          fileSize: file.size,
-          folder,
-        }),
+        body: formData,
       });
 
-      const presignedData = await presignedRes.json();
+      const data = await res.json();
 
-      if (!presignedRes.ok || !presignedData.success) {
-        throw new Error(presignedData.message || 'فشل في استخراج رابط الرفع المسبق');
+      if (!res.ok || !data.success || !data.publicUrl) {
+        throw new Error(data.message || 'فشل رفع الصورة إلى Cloudflare R2');
       }
 
-      const { uploadUrl, publicUrl } = presignedData;
-      setUploadProgress(60);
-
-      // Step 2: Upload file directly to Cloudflare R2 bucket via pre-signed PUT URL
-      try {
-        const uploadRes = await fetch(uploadUrl, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': file.type || 'application/octet-stream',
-          },
-          body: file,
-        });
-
-        if (uploadRes.ok) {
-          setUploadProgress(100);
-          setPreviewUrl(publicUrl);
-          setManualUrl(publicUrl);
-          onUploaded(publicUrl);
-          setStatusMessage({
-            type: 'success',
-            text: 'تم رفع الصورة بنجاح إلى Cloudflare R2 وحفظ الرابط العام!',
-          });
-          return;
-        }
-      } catch (r2Err) {
-        // If placeholder credentials were used in development, inform user gracefully
-        console.warn('Direct R2 PUT failed (likely placeholder credentials in .env.local):', r2Err);
+      if (previewUrl && newlyUploadedUrlsRef.current.includes(previewUrl)) {
+        discardR2Images([previewUrl]);
+        newlyUploadedUrlsRef.current = newlyUploadedUrlsRef.current.filter((u) => u !== previewUrl);
       }
 
-      // Graceful fallback for placeholder credentials:
       setUploadProgress(100);
-      setPreviewUrl(publicUrl);
-      setManualUrl(publicUrl);
-      onUploaded(publicUrl);
-
+      setPreviewUrl(data.publicUrl);
+      setManualUrl(data.publicUrl);
+      newlyUploadedUrlsRef.current.push(data.publicUrl);
+      onUploaded(data.publicUrl);
       setStatusMessage({
-        type: 'info',
-        text: 'تم توليد الرابط الموقّع بنجاح (Presigned URL). تم ربط المسار العام، وسيتصل مباشرة بباكت التخزين فور إضافة مفاتيحك الحقيقية في .env.local.',
+        type: 'success',
+        text: 'تم رفع الصورة بنجاح إلى Cloudflare R2 وحفظ الرابط العام!',
       });
     } catch (err: any) {
       console.error('Upload error:', err);
       setStatusMessage({
         type: 'error',
-        text: err.message || 'حدث خطأ أثناء رفع الصورة',
+        text: err.message || 'حدث خطأ أثناء رفع الصورة إلى Cloudflare R2',
       });
     } finally {
       setIsUploading(false);
@@ -177,6 +175,10 @@ export function R2ImageUploader({
   };
 
   const handleClear = () => {
+    if (previewUrl && newlyUploadedUrlsRef.current.includes(previewUrl)) {
+      discardR2Images([previewUrl]);
+      newlyUploadedUrlsRef.current = newlyUploadedUrlsRef.current.filter((u) => u !== previewUrl);
+    }
     setPreviewUrl('');
     setManualUrl('');
     onUploaded('');
@@ -188,7 +190,6 @@ export function R2ImageUploader({
 
   return (
     <div className="space-y-4">
-      {/* Mode toggle */}
       <div className="flex items-center justify-between text-xs font-bold text-slate-500">
         <span>طريقة تعيين الصورة:</span>
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
@@ -218,7 +219,6 @@ export function R2ImageUploader({
       </div>
 
       {mode === 'upload' ? (
-        /* Cloudflare R2 Presigned Dropzone */
         <div
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -232,7 +232,7 @@ export function R2ImageUploader({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif"
             onChange={handleFileChange}
             className="hidden"
           />
@@ -247,10 +247,10 @@ export function R2ImageUploader({
 
           <div>
             <h4 className="font-extrabold text-sm text-slate-800">
-              {isUploading ? 'جاري رفع الصورة إلى التخزين السحابي...' : 'اسحب الصورة هنا أو اضغط للاختيار'}
+              {isUploading ? 'جاري رفع الصورة إلى التخزين السحابي R2...' : 'اسحب الصورة هنا أو اضغط للاختيار'}
             </h4>
             <p className="text-xs text-slate-400 mt-1">
-              يدعم PNG, JPG, WebP حتى 5 ميغابايت (يستخدم روابط الرفع المسبقة Presigned URLs المتوافقة مع Cloudflare R2)
+              يدعم PNG, JPG, WebP, SVG حتى 10 ميغابايت (رفع مباشر ومؤمّن إلى Cloudflare R2)
             </p>
           </div>
 
@@ -264,7 +264,6 @@ export function R2ImageUploader({
           )}
         </div>
       ) : (
-        /* Manual URL mode */
         <div className="flex gap-2">
           <input
             type="text"
@@ -284,7 +283,6 @@ export function R2ImageUploader({
         </div>
       )}
 
-      {/* Status banner */}
       {statusMessage && (
         <div
           className={`p-3 rounded-2xl border text-xs flex items-start gap-2.5 ${
@@ -308,7 +306,6 @@ export function R2ImageUploader({
         </div>
       )}
 
-      {/* Preview Card */}
       {previewUrl && (
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">

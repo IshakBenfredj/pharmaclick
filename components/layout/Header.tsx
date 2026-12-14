@@ -37,6 +37,12 @@ interface CategoryNavItem {
     nameEn?: string;
     slug: string;
     image?: string;
+    subCategories?: {
+      nameAr: string;
+      nameFr?: string;
+      nameEn?: string;
+      slug: string;
+    }[];
   }[];
 }
 
@@ -63,11 +69,7 @@ function NavigationPills() {
     fetch("/api/categories?topNav=true&limit=5")
       .then((res) => res.json())
       .then((data) => {
-        if (
-          isMounted &&
-          data.success &&
-          Array.isArray(data.categories)
-        ) {
+        if (isMounted && data.success && Array.isArray(data.categories)) {
           setTopCategories(data.categories);
         }
       })
@@ -80,7 +82,6 @@ function NavigationPills() {
     };
   }, []);
 
-  // إغلاق القائمة المنسدلة عند التمرير أو النقر في أي مكان خارجها
   useEffect(() => {
     const handleClose = () => {
       if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
@@ -146,7 +147,6 @@ function NavigationPills() {
         }}
         className="flex items-center gap-1 sm:gap-1.5 py-0.5 whitespace-nowrap"
       >
-        {/* 1. الرئيسية */}
         <Link
           href="/"
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
@@ -158,7 +158,6 @@ function NavigationPills() {
           <span>{t("home")}</span>
         </Link>
 
-        {/* 2. كل المنتجات */}
         <Link
           href="/products"
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
@@ -170,7 +169,6 @@ function NavigationPills() {
           <span>{t("allProducts")}</span>
         </Link>
 
-        {/* 3. كافة التصنيفات */}
         <Link
           href="/categories"
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
@@ -182,7 +180,6 @@ function NavigationPills() {
           <span>{t("allCategories")}</span>
         </Link>
 
-        {/* 4. الماركات المعتمدة */}
         <Link
           href="/brands"
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
@@ -194,7 +191,6 @@ function NavigationPills() {
           <span>{t("certifiedBrands")}</span>
         </Link>
 
-        {/* 5. العروض والتخفيضات */}
         <Link
           href="/offers"
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 select-none whitespace-nowrap cursor-pointer text-xs font-bold shrink-0 ${
@@ -209,7 +205,6 @@ function NavigationPills() {
           </span>
         </Link>
 
-        {/* 6. أشهر الفئات مع القوائم المنسدلة عند التحويم عبر Portal */}
         {topCategories.map((cat) => {
           const hasSubs =
             Array.isArray(cat.subCategories) && cat.subCategories.length > 0;
@@ -277,7 +272,7 @@ function NavigationPills() {
         })}
       </div>
 
-      {/* القائمة المنسدلة للأقسام الفرعية عبر Portal لمنع أي قص أو تشوه في الشريط */}
+      {/* Render dropdown in a portal so horizontal scroll on the nav bar doesn't clip it */}
       {mounted &&
         activeDropdown &&
         typeof document !== "undefined" &&
@@ -288,8 +283,7 @@ function NavigationPills() {
             onMouseLeave={handleDropdownLeave}
             className="animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3 w-72 text-start">
-              {/* ترويسة القائمة المنسدلة ورابط جلب كافة المنتجات */}
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3 w-80 text-start">
               <div className="px-2.5 py-1.5 border-b border-slate-100/80 mb-2 flex items-center justify-between">
                 <span className="text-[11px] font-black text-slate-400">
                   {getLocalized(activeDropdown.category, "name") ||
@@ -304,37 +298,59 @@ function NavigationPills() {
                 </Link>
               </div>
 
-              {/* قائمة الفئات الفرعية بالصور والعناوين */}
-              <div className="space-y-1 max-h-72 overflow-y-auto">
+              <div className="space-y-1.5 max-h-80 overflow-y-auto">
                 {activeDropdown.category.subCategories?.map((sub, sIdx) => {
                   const subName = getLocalized(sub, "name") || sub.nameAr;
                   return (
-                    <Link
+                    <div
                       key={sIdx}
-                      href={`/category/${activeDropdown.category.slug}?sub=${sub.slug}`}
-                      onClick={() => setActiveDropdown(null)}
-                      className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 transition-colors group/item"
+                      className="rounded-xl p-1 bg-slate-50/50 hover:bg-slate-50 border border-slate-100/70 transition-colors"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {sub.image ? (
-                          <img
-                            src={sub.image}
-                            alt={subName}
-                            className="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-8 h-8 rounded-lg bg-teal-50 text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">
-                            {subName.charAt(0)}
+                      <Link
+                        href={`/category/${activeDropdown.category.slug}?sub=${sub.slug}`}
+                        onClick={() => setActiveDropdown(null)}
+                        className="flex items-center justify-between gap-2.5 px-2 py-1.5 rounded-lg group/item"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {sub.image ? (
+                            <img
+                              src={sub.image}
+                              alt={subName}
+                              className="w-7 h-7 rounded-lg object-cover border border-slate-100 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-7 h-7 rounded-lg bg-teal-50 text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">
+                              {subName.charAt(0)}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <span className="block text-xs font-bold text-slate-800 group-hover/item:text-brand-deep truncate">
+                              {subName}
+                            </span>
                           </div>
-                        )}
-                        <div className="min-w-0">
-                          <span className="block text-xs font-bold text-slate-700 group-hover/item:text-brand-deep truncate">
-                            {subName}
-                          </span>
                         </div>
-                      </div>
-                      <ChevronNext className="w-3.5 h-3.5 text-slate-300 group-hover/item:text-brand-teal transition-transform shrink-0" />
-                    </Link>
+                        <ChevronNext className="w-3.5 h-3.5 text-slate-300 group-hover/item:text-brand-teal transition-transform shrink-0" />
+                      </Link>
+
+                      {sub.subCategories && sub.subCategories.length > 0 && (
+                        <div className="flex flex-wrap gap-1 px-2 pb-1 pt-0.5 border-t border-slate-200/40 mt-1">
+                          {sub.subCategories.map((subSub, ssIdx) => {
+                            const subSubName =
+                              getLocalized(subSub, "name") || subSub.nameAr;
+                            return (
+                              <Link
+                                key={ssIdx}
+                                href={`/category/${activeDropdown.category.slug}?sub=${subSub.slug}`}
+                                onClick={() => setActiveDropdown(null)}
+                                className="text-[10px] font-semibold text-slate-500 hover:text-brand-deep hover:bg-teal-50 px-1.5 py-0.5 rounded-md border border-slate-200/50 bg-white transition-colors"
+                              >
+                                {subSubName}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -351,7 +367,9 @@ const HeaderContent: React.FC = () => {
   const [liveResults, setLiveResults] = useState<any[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileCategories, setMobileCategories] = useState<CategoryNavItem[]>([]);
+  const [mobileCategories, setMobileCategories] = useState<CategoryNavItem[]>(
+    [],
+  );
   const { totalItemsCount, openDrawer } = useCart();
   const { t, getLocalized, direction, language } = useLanguage();
   const ArrowNext = direction === "rtl" ? "←" : "→";
@@ -388,7 +406,6 @@ const HeaderContent: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // بحث فوري متجاوب
   const QUICK_SUGGESTIONS =
     language === "fr"
       ? [
@@ -426,10 +443,8 @@ const HeaderContent: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-xs border-b border-slate-100">
-      {/* 1. الشريط العلوي للإعلانات والخدمة (Top Utility Bar) */}
       <div className="bg-brand-deep text-white text-xs py-2 px-4 border-b border-brand-teal/20">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          {/* الجانب الأيمن: التوصيل والأصالة */}
           <div className="flex items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-1.5 text-slate-200">
               <Truck className="w-3.5 h-3.5 text-brand-turquoise" />
@@ -437,7 +452,6 @@ const HeaderContent: React.FC = () => {
             </span>
           </div>
 
-          {/* الجانب الأيسر: رقم المساعدة / الواتساب ومبدل اللغة */}
           <div className="flex items-center gap-4">
             <a
               href="https://wa.me/213541790205"
@@ -446,22 +460,18 @@ const HeaderContent: React.FC = () => {
               className="flex items-center gap-1.5 text-brand-lime hover:text-white transition-colors font-medium text-[11px]"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>{t("customerService")}: 0541790205</span>
+              <span>{t("customerService")}: 0655383701</span>
             </a>
             <span className="text-slate-500 hidden sm:inline">•</span>
-            {/* مبدل اللغة في الشريط العلوي */}
             <LanguageSwitcher variant="topbar" />
           </div>
         </div>
       </div>
 
-      {/* 2. شريط التنقل الرئيسي (Main Header Row) */}
       <div className="max-w-7xl mx-auto px-4 py-3 sm:py-3.5">
         <div className="flex items-center justify-between gap-4 lg:gap-8">
-          {/* الشعار */}
           <Logo size="md" />
 
-          {/* شريط البحث المركزي التفاعلي مع اقتراحات فورية (Live Search) */}
           <div className="hidden md:flex flex-1 max-w-2xl mx-2 relative">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <input
@@ -481,7 +491,6 @@ const HeaderContent: React.FC = () => {
               </button>
             </form>
 
-            {/* نافذة النتائج المنسدلة للبحث الفوري (Live Search Dropdown) */}
             {isSearchFocused && (
               <>
                 <div
@@ -600,9 +609,7 @@ const HeaderContent: React.FC = () => {
             )}
           </div>
 
-          {/* أزرار العمليات للزبون (تتبع، تغيير اللغة، السلة، عروض) */}
           <div className="flex items-center gap-3 sm:gap-4">
-            {/* تتبع طلبيتي */}
             <Link
               href="/track-order"
               className="hidden lg:flex items-center gap-2 text-slate-700 hover:text-brand-deep transition-colors py-1 px-2 rounded-lg hover:bg-slate-50"
@@ -616,10 +623,8 @@ const HeaderContent: React.FC = () => {
               </div>
             </Link>
 
-            {/* مبدل اللغة في الشريط الرئيسي */}
             <LanguageSwitcher variant="compact" />
 
-            {/* سلة المشتريات */}
             <button
               type="button"
               onClick={openDrawer}
@@ -639,7 +644,6 @@ const HeaderContent: React.FC = () => {
               </span>
             </button>
 
-            {/* زر العروض الحصرية (CTA) */}
             <Link href="/offers" className="hidden lg:inline-flex">
               <Button
                 variant="outline"
@@ -651,7 +655,6 @@ const HeaderContent: React.FC = () => {
               </Button>
             </Link>
 
-            {/* زر القائمة للشاشات الصغيرة */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden p-2 text-slate-700 hover:text-brand-deep focus:outline-none rounded-lg"
@@ -666,7 +669,6 @@ const HeaderContent: React.FC = () => {
           </div>
         </div>
 
-        {/* شريط البحث للهواتف المحمولة */}
         <div className="mt-3 md:hidden">
           <div className="relative w-full">
             <input
@@ -681,7 +683,6 @@ const HeaderContent: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. شريط كبسولات الأقسام (Pills Sub-Navigation Bar المستوحى حرفياً من المرجع بألوان PharmaClick) */}
       <nav className="border-t border-slate-100 bg-slate-50/70 hidden md:block relative z-30">
         <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between text-xs font-semibold gap-3">
           <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar py-0.5 scroll-smooth">
@@ -706,10 +707,8 @@ const HeaderContent: React.FC = () => {
         </div>
       </nav>
 
-      {/* 4. القائمة المنسدلة للهواتف */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 animate-in fade-in slide-from-top-2 duration-200">
-          {/* مبدل اللغة للهواتف */}
           <div className="pb-2 border-b border-slate-100">
             <LanguageSwitcher variant="drawer" />
           </div>

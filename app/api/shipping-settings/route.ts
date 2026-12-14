@@ -4,10 +4,9 @@ import { GlobalShippingConfig } from '@/models/ShippingSetting';
 
 export const dynamic = 'force-dynamic';
 
-// In-memory fallback configuration when MongoDB is not connected
 let inMemoryShippingConfig = {
-  isFreeShippingEnabled: false, // افتراضياً غير مفعل حتى يفعله المدير
-  freeShippingThreshold: 10000, // المبلغ الافتراضي عند التفعيل
+  isFreeShippingEnabled: false,
+  freeShippingThreshold: 10000,
 };
 
 export async function GET() {
@@ -16,7 +15,6 @@ export async function GET() {
       await connectToDatabase();
       let config = await GlobalShippingConfig.findOne().lean();
       if (!config) {
-        // Create initial default setting (disabled by default)
         const created = await GlobalShippingConfig.create({
           isFreeShippingEnabled: false,
           freeShippingThreshold: 10000,

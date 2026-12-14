@@ -1,4 +1,3 @@
-// PharmaClick Service Worker
 const CACHE_NAME = "pharmaclick-cache-v1";
 const OFFLINE_URL = "/offline";
 
@@ -14,7 +13,6 @@ const PRECACHE_ASSETS = [
   "/icons/icon-maskable-512x512.png",
 ];
 
-// Install Event - Pre-cache core shell & offline fallback
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -31,7 +29,6 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate Event - Clean up stale caches and claim clients immediately
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -51,12 +48,11 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch Event - Handle offline fallback and asset caching
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and admin/API routes from caching
+  // Bypass cache for mutations, API routes, and admin dashboard
   if (
     request.method !== "GET" ||
     url.pathname.startsWith("/api/") ||
@@ -66,12 +62,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 1. Navigation requests (HTML pages) -> Network-First with Offline fallback
+  // Navigation: network-first with offline fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // If valid response, clone into cache for faster future loads
           if (response && response.status === 200) {
             const responseClone = response.clone();
             caches.open(CACHE_NAME).then((cache) => {
@@ -81,7 +76,6 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(async () => {
-          // If network failed, check cache for the specific page, else serve offline page
           const cachedResponse = await caches.match(request);
           if (cachedResponse) {
             return cachedResponse;
@@ -93,7 +87,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. Static assets (images, fonts, scripts, css) -> Stale-While-Revalidate or Cache-First
+  // Static assets: stale-while-revalidate
   const isStaticAsset =
     url.pathname.match(/\.(js|css|png|jpg|jpeg|svg|webp|woff|woff2|ico)$/i) ||
     url.pathname.startsWith("/_next/static/");
@@ -119,7 +113,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. All other requests -> Network first, fallback to cache
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );

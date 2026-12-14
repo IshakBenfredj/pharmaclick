@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  /* PharmaClick Official Brand Palette */
   --color-brand-deep: #064f68;
   --color-brand-teal: #007f91;
   --color-brand-turquoise: #00bfa5;
@@ -9,7 +8,6 @@
   --color-brand-lime: #7cde00;
   --color-brand-white: #ffffff;
 
-  /* Official Brand Gradients */
   --linear-pharma: linear-gradient(
     135deg,
     #064f68 0%,
@@ -24,7 +22,6 @@
   );
   --linear-badge: linear-gradient(135deg, #00c853 0%, #7cde00 100%);
 
-  /* UI Neutral Colors */
   --bg-main: #f8fafc;
   --bg-surface: #ffffff;
   --text-main: #0f172a;
@@ -49,7 +46,6 @@ body {
     var(--font-ibm-plex-arabic), var(--font-poppins), system-ui, sans-serif;
 }
 
-/* Custom Utilities for Gradients and Glassmorphism */
 .bg-linear-pharma {
   background: var(--linear-pharma);
 }
@@ -89,7 +85,6 @@ body {
   box-shadow: 0 12px 24px -10px rgba(6, 79, 104, 0.15);
 }
 
-/* Smooth Scrolling & Custom Scrollbar */
 html {
   scroll-behavior: smooth;
 }
@@ -112,7 +107,6 @@ html {
   background: #007f91;
 }
 
-/* Hide scrollbar for clean category pills */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

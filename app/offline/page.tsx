@@ -13,17 +13,14 @@ export default function OfflinePage() {
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 via-white to-sky-50/40 flex items-center justify-center p-4">
       <div className="max-w-lg w-full bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-8 text-center relative overflow-hidden">
-        {/* Decorative Top Glow */}
         <div className="absolute -top-16 -right-16 w-36 h-36 bg-sky-100 rounded-full blur-2xl pointer-events-none opacity-60" />
         <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-emerald-100 rounded-full blur-2xl pointer-events-none opacity-60" />
 
-        {/* Brand Header */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-100/80 text-sky-800 text-xs font-semibold mb-6">
           <ShieldCheck className="w-4 h-4 text-primary" />
           <span>PharmaClick | وضع عدم الاتصال</span>
         </div>
 
-        {/* Offline Icon Circle */}
         <div className="relative mx-auto w-24 h-24 mb-6 flex items-center justify-center">
           <div className="absolute inset-0 rounded-full bg-rose-50 animate-ping opacity-30" />
           <div className="relative w-20 h-20 rounded-full bg-linear-to-tr from-rose-100 to-amber-50 flex items-center justify-center border border-rose-200/60 shadow-inner">
@@ -31,7 +28,6 @@ export default function OfflinePage() {
           </div>
         </div>
 
-        {/* Text Details */}
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight mb-3">
           أنت غير متصل بالإنترنت حالياً
         </h1>
@@ -41,7 +37,6 @@ export default function OfflinePage() {
           عودة الاتصال.
         </p>
 
-        {/* Information badge */}
         <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-8 text-right text-xs text-slate-600 space-y-2">
           <div className="flex items-center gap-2 text-slate-700 font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
@@ -58,7 +53,6 @@ export default function OfflinePage() {
           </p>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <button
             onClick={handleReload}
@@ -77,7 +71,6 @@ export default function OfflinePage() {
           </Link>
         </div>
 
-        {/* Emergency contact helper */}
         <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-400">
           <PhoneCall className="w-3.5 h-3.5 text-slate-400" />
           <span>للطلبات الهاتفية المستعجلة: اتصل بنا على 032-00-00-00</span>

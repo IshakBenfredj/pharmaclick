@@ -32,7 +32,6 @@ export default function AdminShippingSettingsPage() {
     message: string;
   } | null>(null);
 
-  // Search filter for wilayas table
   const [wilayaSearch, setWilayaSearch] = useState<string>("");
 
   useEffect(() => {
@@ -108,7 +107,6 @@ export default function AdminShippingSettingsPage() {
   return (
     <div className="min-h-screen bg-slate-50/70 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-8">
-        {/* Navigation & Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -146,7 +144,6 @@ export default function AdminShippingSettingsPage() {
           </div>
         </div>
 
-        {/* Feedback Alert */}
         {feedback && (
           <div
             className={`p-4 rounded-2xl border text-sm flex items-start gap-3 transition-all ${
@@ -170,7 +167,6 @@ export default function AdminShippingSettingsPage() {
           </div>
         )}
 
-        {/* Main Settings Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-8">
           <div className="border-b border-slate-100 pb-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -210,7 +206,6 @@ export default function AdminShippingSettingsPage() {
             </div>
           ) : (
             <form onSubmit={handleSave} className="space-y-6">
-              {/* Toggle Switch */}
               <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <FormLabelWithHelp
@@ -248,7 +243,6 @@ export default function AdminShippingSettingsPage() {
                 </div>
               </div>
 
-              {/* Threshold Amount Setting */}
               <div
                 className={`p-5 rounded-2xl border transition-all space-y-4 ${
                   isEnabled
@@ -286,7 +280,6 @@ export default function AdminShippingSettingsPage() {
                   </div>
                 </div>
 
-                {/* Quick Presets */}
                 {isEnabled && (
                   <div className="space-y-1.5 pt-2">
                     <span className="text-xs font-semibold text-slate-500 block">
@@ -312,7 +305,6 @@ export default function AdminShippingSettingsPage() {
                 )}
               </div>
 
-              {/* Live Demonstration Preview */}
               <div className="p-5 rounded-2xl bg-linear-to-br from-slate-50 to-brand-turquoise/5 border border-slate-200/80 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                   <Info className="w-4 h-4 text-brand-teal" />
@@ -359,7 +351,6 @@ export default function AdminShippingSettingsPage() {
                 )}
               </div>
 
-              {/* Action Buttons */}
               <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100">
                 <button
                   type="button"
@@ -393,7 +384,6 @@ export default function AdminShippingSettingsPage() {
           )}
         </div>
 
-        {/* Reference: All 69 Wilayas Standard Shipping Table */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>

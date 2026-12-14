@@ -23,7 +23,6 @@ type OfferProductItem = ProductData & {
 export default async function OffersPage() {
   let offerProducts: OfferProductItem[] = [];
 
-  // 1. استعلام المنتجات المخفضة حياً من قاعدة بيانات MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();

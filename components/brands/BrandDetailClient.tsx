@@ -20,7 +20,6 @@ export function BrandDetailClient({ brand, products }: BrandDetailClientProps) {
 
   return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* مسار التنقل */}
       <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-brand-deep transition-colors">
           {t("home")}
@@ -33,7 +32,6 @@ export function BrandDetailClient({ brand, products }: BrandDetailClientProps) {
         <span className="font-bold text-brand-deep">{brand.name}</span>
       </div>
 
-      {/* ترويسة الماركة */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs mb-8 flex flex-col sm:flex-row items-center gap-6 text-start">
         <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center justify-center shrink-0">
           <img
@@ -62,7 +60,6 @@ export function BrandDetailClient({ brand, products }: BrandDetailClientProps) {
         </div>
       </div>
 
-      {/* شبكة المستحضرات */}
       {products.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {products.map((p) => (

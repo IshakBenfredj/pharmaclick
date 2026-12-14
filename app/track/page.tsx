@@ -157,7 +157,6 @@ function TrackingContent() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 lg:py-12 space-y-8">
-      {/* Header */}
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-deep/10 text-brand-deep text-xs font-bold">
           <Truck className="w-3.5 h-3.5" />
@@ -171,11 +170,9 @@ function TrackingContent() {
         </p>
       </div>
 
-      {/* Tracking Form Box */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xl shadow-slate-100/50 max-w-2xl mx-auto">
         <form onSubmit={handleTrack} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Order Number */}
             <div className="text-start">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t("trackOrderRefInput")}{" "}
@@ -192,7 +189,6 @@ function TrackingContent() {
               />
             </div>
 
-            {/* Phone */}
             <div className="text-start">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t("trackPhoneInput")} <span className="text-red-500">*</span>
@@ -236,10 +232,8 @@ function TrackingContent() {
         </form>
       </div>
 
-      {/* Result Display */}
       {order && (
         <div className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/50 overflow-hidden divide-y divide-slate-100 animate-fadeIn text-start">
-          {/* Header Summary */}
           <div className="p-6 sm:p-8 bg-linear-to-r from-slate-50 via-white to-slate-50 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="text-xs text-slate-500 block">
@@ -265,7 +259,6 @@ function TrackingContent() {
             </div>
           </div>
 
-          {/* Stepper Timeline */}
           <div className="p-6 sm:p-8">
             <h3 className="font-bold text-sm text-slate-900 mb-6 flex items-center gap-2">
               <Clock className="w-4 h-4 text-brand-teal" />
@@ -278,7 +271,6 @@ function TrackingContent() {
                   const isLast = idx === order.timeline.length - 1;
                   return (
                     <div key={step.step} className="flex gap-4 relative">
-                      {/* Line connector */}
                       {!isLast && (
                         <div
                           className={`absolute inset-s-4 top-8 bottom-0 w-0.5 -ms-px ${
@@ -287,7 +279,6 @@ function TrackingContent() {
                         />
                       )}
 
-                      {/* Icon Node */}
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10 transition-colors ${
                           step.completed
@@ -304,7 +295,6 @@ function TrackingContent() {
                         )}
                       </div>
 
-                      {/* Content */}
                       <div className="space-y-1 pb-4">
                         <h4
                           className={`text-sm font-bold ${
@@ -328,9 +318,7 @@ function TrackingContent() {
             </div>
           </div>
 
-          {/* Shipping & Payment Info Grid */}
           <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50/50">
-            {/* Delivery destination */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-brand-teal" />
@@ -359,7 +347,6 @@ function TrackingContent() {
               </div>
             </div>
 
-            {/* Payment & Total Amount */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-brand-green" />
@@ -395,7 +382,6 @@ function TrackingContent() {
             </div>
           </div>
 
-          {/* Items Breakdown */}
           <div className="p-6 sm:p-8 space-y-3">
             <h4 className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
               <ShoppingBag className="w-4 h-4 text-brand-deep" />
@@ -430,7 +416,6 @@ function TrackingContent() {
             </div>
           </div>
 
-          {/* Customer Support CTA */}
           <div className="p-6 bg-slate-50 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
             <div>
               <p className="font-bold text-slate-800">

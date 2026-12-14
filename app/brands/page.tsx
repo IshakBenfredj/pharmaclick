@@ -16,7 +16,6 @@ export const metadata = {
 export default async function BrandsPage() {
   let brandsList: BrandItemData[] = [];
 
-  // 1. محاولة جلب الماركات المعتمدة حياً من قاعدة بيانات MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
@@ -26,7 +25,6 @@ export default async function BrandsPage() {
         .lean();
 
       if (dbBrands && dbBrands.length > 0) {
-        // حساب عدد منتجات كل ماركة عبر aggregation
         const counts = await Product.aggregate([
           { $match: { isOnlineVisible: { $ne: false } } },
           { $group: { _id: "$brand", count: { $sum: 1 } } },

@@ -167,7 +167,6 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast Feedback */}
       {feedback && (
         <div
           className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-center justify-between gap-3 shadow-md animate-in fade-in slide-in-from-top-2 duration-200 ${
@@ -194,7 +193,6 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -224,9 +222,7 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Tabs & Search Bar */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
-        {/* Status Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
           {[
             { id: "all", label: "كافة الطلبات" },
@@ -272,7 +268,6 @@ export default function AdminOrdersPage() {
           ))}
         </div>
 
-        {/* Search Input */}
         <div className="relative">
           <input
             type="text"
@@ -285,7 +280,6 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Orders Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-16 text-center space-y-3">
@@ -402,11 +396,9 @@ export default function AdminOrdersPage() {
         )}
       </div>
 
-      {/* Order Detail Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
-            {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <span className="text-xs font-bold text-slate-400">
@@ -426,7 +418,6 @@ export default function AdminOrdersPage() {
               </button>
             </div>
 
-            {/* Customer & Delivery Card */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-700 flex items-center gap-1.5">
@@ -465,7 +456,6 @@ export default function AdminOrdersPage() {
               )}
             </div>
 
-            {/* Items Ordered */}
             <div className="space-y-3">
               <h4 className="font-extrabold text-sm text-slate-900">
                 محتويات الطلبية
@@ -501,7 +491,6 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            {/* Costs Breakdown */}
             <div className="p-4 rounded-2xl bg-brand-turquoise/5 border border-brand-turquoise/20 space-y-1.5 text-xs">
               <div className="flex items-center justify-between text-slate-600">
                 <span>المجموع الفرعي للمنتجات:</span>
@@ -531,7 +520,6 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            {/* Change Status & Actions */}
             <div className="space-y-3 pt-2 border-t border-slate-100">
               <span className="text-xs font-bold text-slate-700 block">
                 تحديث حالة الطلب في قاعدة البيانات:

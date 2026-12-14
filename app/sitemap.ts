@@ -6,7 +6,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pharmaclick.dz";
   const now = new Date();
 
-  // 1. المسارات الثابتة الأساسية
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -58,17 +57,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // مجموعات لتخزين المعرفات وتجنب التكرار
   const categorySlugs = new Map<string, Date>();
   const productSlugs = new Map<string, Date>();
   const brandSlugs = new Map<string, Date>();
 
-  // 2. محاولة جلب الروابط الحية من MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
 
-      // الأقسام
       const dbCategories = await Category.find({ isActive: { $ne: false } })
         .select("slug updatedAt")
         .lean();
@@ -76,7 +72,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (c.slug) categorySlugs.set(c.slug, c.updatedAt ? new Date(c.updatedAt) : now);
       });
 
-      // المستحضرات
       const dbProducts = await Product.find({ isOnlineVisible: { $ne: false } })
         .select("slug updatedAt")
         .lean();
@@ -84,7 +79,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (p.slug) productSlugs.set(p.slug, p.updatedAt ? new Date(p.updatedAt) : now);
       });
 
-      // العلامات التجارية
       const dbBrands = await Brand.find({ isActive: { $ne: false } })
         .select("slug updatedAt")
         .lean();
@@ -96,7 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 3. تحويل المعرفات إلى عناصر خريطة الموقع
   const categoryEntries: MetadataRoute.Sitemap = Array.from(categorySlugs.entries()).map(
     ([slug, lastModified]) => ({
       url: `${baseUrl}/category/${slug}`,

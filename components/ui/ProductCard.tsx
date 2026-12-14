@@ -65,9 +65,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
 
   return (
     <div className="group relative bg-white rounded-2xl border border-slate-100/90 hover:border-brand-teal/40 flex flex-col justify-between card-hover-effect overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300">
-      {/* 1. منطقة الصورة التي تأخذ العرض الكامل للبطاقة (Full Width Product Image) */}
       <div className="relative w-full aspect-square overflow-hidden bg-slate-100 border-b border-slate-100/80">
-        {/* شارات الخصم والتوفر تطفو فوق الصورة بهامش متناسق مع انحناء الحواف */}
         <div className="absolute top-3 right-3 left-3 flex items-center justify-between z-10 pointer-events-none">
           {hasDiscount ? (
             <span className="bg-brand-green text-white text-[10px] font-black px-2.5 py-1 rounded-md shadow-md tracking-tight backdrop-blur-xs">
@@ -84,7 +82,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
           )}
         </div>
 
-        {/* رابط وصورة المنتج بكامل العرض */}
         <Link
           href={productUrl}
           className="relative block w-full h-full overflow-hidden"
@@ -96,7 +93,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
             loading="lazy"
           />
 
-          {/* تأثير التمرير (Quick View Hover Overlay) */}
           <div className="absolute inset-0 bg-brand-deep/15 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none">
             <span className="bg-white/95 text-brand-deep p-2 rounded-full shadow-md transform scale-90 group-hover:scale-100 transition-transform">
               <Eye className="w-4 h-4" />
@@ -105,13 +101,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
         </Link>
       </div>
 
-      {/* 2. منطقة البيانات والتفاصيل (مع padding أنيق) */}
       <div className="p-3.5 flex-1 flex flex-col justify-between">
         <div>
-          {/* العلامة التجارية والحجم */}
           <div className="flex items-center justify-between gap-2 text-[11px] mb-1 min-w-0">
             <span className="text-brand-teal font-bold truncate max-w-[65%] shrink-0">
-              {product.brand}
+              {product.brand || product.category}
             </span>
             {product.sizeOrVolume && (
               <span className="text-slate-400 font-medium truncate text-end min-w-0">
@@ -120,7 +114,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
             )}
           </div>
 
-          {/* اسم المنتج */}
           <Link href={productUrl}>
             <h3 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 hover:text-brand-deep transition-colors leading-snug mb-2 min-h-8">
               {displayName}
@@ -128,7 +121,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
           </Link>
         </div>
 
-        {/* السعر وزر السلة الدائري العصري */}
         <div className="pt-2 border-t border-slate-50 flex items-end justify-between gap-2 mt-auto">
           <div>
             <div className="flex items-baseline gap-1">
@@ -145,7 +137,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
             )}
           </div>
 
-          {/* زر السلة الدائري */}
           <button
             onClick={handleAdd}
             disabled={!product.inStock}

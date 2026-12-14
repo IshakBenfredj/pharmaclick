@@ -26,7 +26,6 @@ export async function GET(req: NextRequest) {
 
     let foundOrder: any = null;
 
-    // 1. Check MongoDB database
     try {
       if (process.env.MONGODB_URI) {
         await connectToDatabase();
@@ -39,7 +38,6 @@ export async function GET(req: NextRequest) {
       console.warn('MongoDB lookup failed in track API:', e);
     }
 
-    // 2. Check internal orders endpoint if in memory
     if (!foundOrder) {
       try {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -53,7 +51,6 @@ export async function GET(req: NextRequest) {
           }
         }
       } catch (fetchErr) {
-        // ignore
       }
     }
 
@@ -67,7 +64,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Phone verification: check if provided phone matches order phone (or ends with last 4 digits)
     const orderPhone = (foundOrder.customer?.phone || '').replace(/\s+/g, '');
     const phoneMatches =
       orderPhone === phone ||
@@ -84,7 +80,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Define timeline steps based on order status
     const statusOrder = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
     const currentStatusIndex = statusOrder.indexOf(foundOrder.status);
 

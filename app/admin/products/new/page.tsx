@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,10 +17,12 @@ import {
   FileText,
   ShieldAlert,
   Hash,
+  X,
 } from "lucide-react";
 import { FormLabelWithHelp } from "@/components/ui";
 import { R2ImageUploader } from "@/components/admin/R2ImageUploader";
 import { MockCategory, MockBrand } from "@/lib/data/mockData";
+import { createSlug } from "@/lib/slug";
 
 export default function AdminNewProductPage() {
   const router = useRouter();
@@ -28,7 +30,6 @@ export default function AdminNewProductPage() {
   const [categoriesList, setCategoriesList] = useState<MockCategory[]>([]);
   const [brandsList, setBrandsList] = useState<MockBrand[]>([]);
 
-  // Form states
   const [name, setName] = useState("");
   const [nameFr, setNameFr] = useState("");
   const [nameEn, setNameEn] = useState("");
@@ -36,12 +37,33 @@ export default function AdminNewProductPage() {
   const [category, setCategory] = useState("");
   const [categorySlug, setCategorySlug] = useState("");
   const [subCategorySlug, setSubCategorySlug] = useState("");
+  const [subSubCategorySlug, setSubSubCategorySlug] = useState("");
   const [brand, setBrand] = useState("");
   const [price, setPrice] = useState<number | "">("");
   const [originalPrice, setOriginalPrice] = useState<number | "">("");
   const [stockQuantity, setStockQuantity] = useState<number | "">(10);
   const [sizeOrVolume, setSizeOrVolume] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [additionalImages, setAdditionalImages] = useState<string[]>([]);
+  const additionalImagesRef = useRef<string[]>([]);
+  useEffect(() => {
+    additionalImagesRef.current = additionalImages;
+  }, [additionalImages]);
+
+  useEffect(() => {
+    return () => {
+      if (additionalImagesRef.current.length > 0) {
+        try {
+          fetch("/api/upload/discard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls: additionalImagesRef.current }),
+            keepalive: true,
+          }).catch(() => {});
+        } catch {}
+      }
+    };
+  }, []);
   const [summary, setSummary] = useState("");
   const [shortDescriptionFr, setShortDescriptionFr] = useState("");
   const [shortDescriptionEn, setShortDescriptionEn] = useState("");
@@ -77,9 +99,6 @@ export default function AdminNewProductPage() {
           const brandData = await brandRes.json();
           if (brandData.success && Array.isArray(brandData.brands)) {
             setBrandsList(brandData.brands);
-            if (brandData.brands.length > 0) {
-              setBrand(brandData.brands[0].name);
-            }
           }
         }
       } catch (err) {
@@ -89,22 +108,35 @@ export default function AdminNewProductPage() {
     fetchLists();
   }, []);
 
-  // Status states
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingAdditional, setIsUploadingAdditional] = useState(false);
+  const isUploadingAnyImage = isUploadingImage || isUploadingAdditional;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
 
-  // Auto-generate slug from name
+  const handleRemoveAdditionalImage = (indexToRemove: number) => {
+    const targetUrl = additionalImages[indexToRemove];
+    if (targetUrl) {
+      try {
+        fetch("/api/upload/discard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: targetUrl }),
+        }).catch(() => {});
+      } catch {}
+    }
+    setAdditionalImages((prev) =>
+      prev.filter((_, idx) => idx !== indexToRemove),
+    );
+  };
+
   const handleNameChange = (val: string) => {
     setName(val);
     if (!slug) {
-      const generated = val
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-zA-Z0-9\s-]/g, "")
-        .replace(/\s+/g, "-");
+      const generated = createSlug(val);
       if (generated) setSlug(generated);
     }
   };
@@ -116,6 +148,7 @@ export default function AdminNewProductPage() {
       setCategorySlug(catObj.slug);
       setCategory(catObj.nameAr);
       setSubCategorySlug("");
+      setSubSubCategorySlug("");
     }
   };
 
@@ -123,12 +156,17 @@ export default function AdminNewProductPage() {
     (c) => c.slug === categorySlug,
   );
 
+  const selectedSubCategoryObj: any = selectedCategoryObj?.subCategories?.find(
+    (s: any) => s.slug === subCategorySlug,
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingAnyImage) return;
+
     setIsSubmitting(true);
     setFeedback(null);
 
-    // Basic validation
     if (!name.trim()) {
       setFeedback({
         type: "error",
@@ -157,7 +195,6 @@ export default function AdminNewProductPage() {
     }
 
     try {
-      // POST to backend API
       const res = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,12 +207,14 @@ export default function AdminNewProductPage() {
           category: categorySlug || category,
           categorySlug,
           subCategory: subCategorySlug || undefined,
-          brand,
+          subSubCategory: subSubCategorySlug || undefined,
+          brand: brand.trim() || undefined,
           price: Number(price),
           originalPrice: originalPrice ? Number(originalPrice) : undefined,
           stockQuantity: Number(stockQuantity) || 0,
           sizeOrVolume: sizeOrVolume.trim(),
           imageUrl: imageUrl.trim(),
+          additionalImages,
           summary: summary.trim(),
           shortDescriptionFr: shortDescriptionFr.trim() || undefined,
           shortDescriptionEn: shortDescriptionEn.trim() || undefined,
@@ -220,7 +259,6 @@ export default function AdminNewProductPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-5xl mx-auto w-full">
-      {/* Breadcrumb & Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -262,7 +300,6 @@ export default function AdminNewProductPage() {
         </Link>
       </div>
 
-      {/* Feedback Toast */}
       {feedback && (
         <div
           className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 transition-all ${
@@ -280,9 +317,7 @@ export default function AdminNewProductPage() {
         </div>
       )}
 
-      {/* Main Form */}
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Card 1: Basic Information */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
           <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
             <FileText className="w-4 h-4 text-brand-teal" />
@@ -290,7 +325,6 @@ export default function AdminNewProductPage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Field 1: Product Name (Arabic - Mandatory) */}
             <div>
               <FormLabelWithHelp
                 label="اسم المستحضر التجاري (بالعربية)"
@@ -310,7 +344,6 @@ export default function AdminNewProductPage() {
               />
             </div>
 
-            {/* Field 1-B: Product Name (French - Optional) */}
             <div>
               <FormLabelWithHelp
                 label="اسم المستحضر بالفرنسية (Nom)"
@@ -329,7 +362,6 @@ export default function AdminNewProductPage() {
               />
             </div>
 
-            {/* Field 1-C: Product Name (English - Optional) */}
             <div>
               <FormLabelWithHelp
                 label="اسم المستحضر بالإنجليزية (Name)"
@@ -348,7 +380,6 @@ export default function AdminNewProductPage() {
               />
             </div>
 
-            {/* Field 2: Slug */}
             <div>
               <FormLabelWithHelp
                 label="الرابط الدائم للمنتج (Slug)"
@@ -371,7 +402,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Field 3: Category */}
             <div>
               <FormLabelWithHelp
                 label="القسم والتصنيف الرئيسي"
@@ -405,12 +435,11 @@ export default function AdminNewProductPage() {
               )}
             </div>
 
-            {/* Field 3-B: Subcategory (if available) */}
             {selectedCategoryObj?.subCategories &&
               selectedCategoryObj.subCategories.length > 0 && (
                 <div>
                   <FormLabelWithHelp
-                    label="التصنيف الفرعي (اختياري)"
+                    label="التصنيف الفرعي (Level 2 - اختياري)"
                     htmlFor="productSubCategorySelect"
                     badge="اختياري"
                     helpText="التصنيف الفرعي الدقيق داخل القسم الرئيسي المختار."
@@ -418,7 +447,10 @@ export default function AdminNewProductPage() {
                   <select
                     id="productSubCategorySelect"
                     value={subCategorySlug}
-                    onChange={(e) => setSubCategorySlug(e.target.value)}
+                    onChange={(e) => {
+                      setSubCategorySlug(e.target.value);
+                      setSubSubCategorySlug("");
+                    }}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
                   >
                     <option value="">-- بدون تصنيف فرعي --</option>
@@ -431,43 +463,55 @@ export default function AdminNewProductPage() {
                 </div>
               )}
 
-            {/* Field 4: Brand */}
+            {selectedSubCategoryObj?.subCategories &&
+              selectedSubCategoryObj.subCategories.length > 0 && (
+                <div>
+                  <FormLabelWithHelp
+                    label="فئة فرعية تخصصية (Level 3 - اختياري)"
+                    htmlFor="productSubSubCategorySelect"
+                    badge="المستوى 3"
+                    helpText="تصنيف فرعي تخصصي يندرج تحت الفئة الفرعية المختارة."
+                  />
+                  <select
+                    id="productSubSubCategorySelect"
+                    value={subSubCategorySlug}
+                    onChange={(e) => setSubSubCategorySlug(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
+                  >
+                    <option value="">-- بدون فئة فرعية إضافية --</option>
+                    {selectedSubCategoryObj.subCategories.map((subSub: any) => (
+                      <option key={subSub.slug} value={subSub.slug}>
+                        {subSub.nameAr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
             <div>
               <FormLabelWithHelp
-                label="العلامة التجارية / الماركة"
+                label="العلامة التجارية / الماركة (اختياري)"
                 htmlFor="productBrandSelect"
-                required
-                helpText="الماركة أو المخبر المصنع للمستحضر لربطه بصفحة العلامة التجارية وشعارها وبلد المنشأ."
+                badge="اختياري"
+                helpText="الماركة أو المخبر المصنع للمستحضر (اختياري). يمكنك ترك المستحضر بدون علامة تجارية أو ربطه بماركة محددة."
               />
-              {brandsList.length === 0 ? (
-                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between">
-                  <span>لم يتم إضافة أي علامة تجارية بعد.</span>
-                  <Link
-                    href="/admin/brands"
-                    className="font-black underline text-brand-deep"
-                  >
-                    + أضف علامة تجارية أولاً
-                  </Link>
-                </div>
-              ) : (
-                <select
-                  id="productBrandSelect"
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
-                >
-                  {brandsList.map((b) => (
-                    <option key={b.slug} value={b.name}>
-                      {b.name} {b.countryOfOrigin ? `- ${b.countryOfOrigin}` : ""}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                id="productBrandSelect"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-teal bg-slate-50 text-slate-900 text-sm font-bold"
+              >
+                <option value="">-- بدون علامة تجارية (اختياري) --</option>
+                {brandsList.map((b) => (
+                  <option key={b.slug} value={b.name}>
+                    {b.name} {b.countryOfOrigin ? `- ${b.countryOfOrigin}` : ""}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
 
-        {/* Card 2: Pricing & Inventory */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
           <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-brand-green" />
@@ -475,7 +519,6 @@ export default function AdminNewProductPage() {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* Field 5: Price */}
             <div>
               <FormLabelWithHelp
                 label="السعر الأساسي المعتمد"
@@ -505,7 +548,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Field 6: Original Price (Discount) */}
             <div>
               <FormLabelWithHelp
                 label="السعر قبل الخصم (اختياري)"
@@ -533,7 +575,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Field 7: Stock Quantity */}
             <div>
               <FormLabelWithHelp
                 label="الكمية المتوفرة بالمخزون"
@@ -557,7 +598,6 @@ export default function AdminNewProductPage() {
               />
             </div>
 
-            {/* Field 8: Size or Volume */}
             <div>
               <FormLabelWithHelp
                 label="السعة أو الحجم أو العبوة"
@@ -576,7 +616,6 @@ export default function AdminNewProductPage() {
           </div>
         </div>
 
-        {/* Card 3: Cloudflare R2 Media & Descriptions */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
           <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
             <ImageIcon className="w-4 h-4 text-purple-600" />
@@ -584,7 +623,6 @@ export default function AdminNewProductPage() {
           </h2>
 
           <div className="space-y-5">
-            {/* Field 9: Cloudflare R2 Image Uploader */}
             <div>
               <FormLabelWithHelp
                 label="الصورة الرئيسية للمستحضر (Cloudflare R2)"
@@ -595,12 +633,65 @@ export default function AdminNewProductPage() {
               <R2ImageUploader
                 currentImageUrl={imageUrl}
                 onUploaded={(url) => setImageUrl(url)}
+                onUploadingChange={setIsUploadingImage}
                 folder="products"
                 label={name || "صورة المستحضر"}
               />
             </div>
 
-            {/* Field 10: Summary (Arabic - Mandatory) */}
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <FormLabelWithHelp
+                label="صور إضافية للمستحضر (معرض الصور - اختياري)"
+                badge="معرض صور"
+                helpText="يمكنك رفع عدة صور إضافية للمستحضر (مثل زوايا مختلفة للعبوة، شكل القوام، أو قائمة المكونات) لتظهر كمعرض مصغر في صفحة تفاصيل المنتج."
+              />
+
+              {additionalImages.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 mb-3">
+                  {additionalImages.map((imgUrl, index) => (
+                    <div
+                      key={index}
+                      className="relative group aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center p-1 shadow-2xs"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`صورة إضافية ${index + 1}`}
+                        className="w-full h-full object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveAdditionalImage(index)}
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-90 hover:opacity-100 hover:scale-110 transition-all cursor-pointer shadow-md"
+                        title="حذف هذه الصورة من المعرض"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">
+                        #{index + 1}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70">
+                <span className="text-xs font-bold text-slate-700 block mb-2">
+                  + رفع صورة جديدة لإضافتها إلى المعرض:
+                </span>
+                <R2ImageUploader
+                  currentImageUrl=""
+                  onUploaded={(url) => {
+                    if (url && !additionalImages.includes(url) && url !== imageUrl) {
+                      setAdditionalImages((prev) => [...prev, url]);
+                    }
+                  }}
+                  onUploadingChange={setIsUploadingAdditional}
+                  folder="products"
+                  label={name ? `${name} - صورة إضافية` : "صورة إضافية"}
+                />
+              </div>
+            </div>
+
             <div>
               <FormLabelWithHelp
                 label="الوصف التسويقي المختصر (بالعربية)"
@@ -618,7 +709,6 @@ export default function AdminNewProductPage() {
               />
             </div>
 
-            {/* Optional Summaries in FR and EN */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <FormLabelWithHelp
@@ -657,7 +747,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Tab 3: Detailed Specifications & Composition */}
             <div className="pt-4 border-t border-slate-100 space-y-4">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-teal-500/10 text-brand-teal flex items-center justify-center font-black text-xs">
@@ -673,7 +762,6 @@ export default function AdminNewProductPage() {
                 </div>
               </div>
 
-              {/* بطاقة توضيحية ومعاينة لجدول المواصفات الأنيق */}
               <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 space-y-2.5">
                 <div className="flex items-center gap-2 text-brand-deep font-extrabold">
                   <Layers className="w-4 h-4 text-brand-teal" />
@@ -708,16 +796,14 @@ export default function AdminNewProductPage() {
 
               <div>
                 <FormLabelWithHelp
-                  label="المواصفات والتركيبة (بالعربية)"
+                  label="المواصفات والتركيبة (بالعربية - اختياري)"
                   htmlFor="productDescriptionInput"
-                  required
-                  badge="إجباري"
-                  helpText="شرح شامل ومفصل لتركيبة المستحضر، طريقة عمل مواده الفعالة، والنتائج السريرية المتوقعة منه بالعربية."
+                  badge="اختياري"
+                  helpText="شرح شامل ومفصل لتركيبة المستحضر، طريقة عمل مواده الفعالة، والنتائج السريرية المتوقعة منه بالعربية (اختياري)."
                 />
                 <textarea
                   id="productDescriptionInput"
                   rows={4}
-                  required
                   placeholder="يجمع هذا المستحضر بين حمض الهيالورونيك النقي ثنائي الجزيئات مع فيتامين B5 لترميم حاجز البشرة الواقي..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -764,7 +850,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Tab 1: Usage Instructions */}
             <div className="pt-6 border-t border-slate-100 space-y-4">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-brand-green flex items-center justify-center font-black text-xs">
@@ -783,16 +868,14 @@ export default function AdminNewProductPage() {
 
               <div>
                 <FormLabelWithHelp
-                  label="طريقة وإرشادات الاستخدام (بالعربية)"
+                  label="طريقة وإرشادات الاستخدام (بالعربية - اختياري)"
                   htmlFor="productUsageInstructionsInput"
-                  required
-                  badge="إجباري"
-                  helpText="تعليمات الاستعمال الآمن بالتفصيل (مثل: عدد القطرات، الوقت المناسب صباحاً أو مساءً، طريقة التدليك)."
+                  badge="اختياري"
+                  helpText="تعليمات الاستعمال الآمن بالتفصيل (مثل: عدد القطرات، الوقت المناسب صباحاً أو مساءً، طريقة التدليك) - اختياري."
                 />
                 <textarea
                   id="productUsageInstructionsInput"
                   rows={3}
-                  required
                   placeholder="يوضع من 3 إلى 4 قطرات صباحاً ومساءً على بشرة نظيفة وجافة للوجه والرقبة مع التدليك اللطيف..."
                   value={usageInstructions}
                   onChange={(e) => setUsageInstructions(e.target.value)}
@@ -839,7 +922,6 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Tab 2: Health Warnings & Contraindications */}
             <div className="pt-6 border-t border-slate-100 space-y-4">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center font-black text-xs">
@@ -858,16 +940,14 @@ export default function AdminNewProductPage() {
 
               <div>
                 <FormLabelWithHelp
-                  label="التحذيرات وموانع الاستعمال (بالعربية)"
+                  label="التحذيرات وموانع الاستعمال (بالعربية - اختياري)"
                   htmlFor="productWarningsInput"
-                  required
-                  badge="إجباري"
-                  helpText="التنبيهات الصحية الهامة التي تظهر داخل المربع الأصفر التحذيري بصفحة المنتج (مثال: للاستعمال الخارجي فقط. في حال حدوث تهيج يرجى التوقف عن الاستخدام)."
+                  badge="اختياري"
+                  helpText="التنبيهات الصحية الهامة التي تظهر داخل المربع الأصفر التحذيري بصفحة المنتج (مثل: للاستعمال الخارجي فقط) - اختياري."
                 />
                 <textarea
                   id="productWarningsInput"
                   rows={2}
-                  required
                   placeholder="للاستعمال الخارجي فقط. تجنب ملامسة محيط العينين. يحفظ بعيداً عن متناول الأطفال."
                   value={healthWarnings}
                   onChange={(e) => setHealthWarnings(e.target.value)}
@@ -916,7 +996,6 @@ export default function AdminNewProductPage() {
           </div>
         </div>
 
-        {/* Card 4: Publication Status */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <FormLabelWithHelp
@@ -947,7 +1026,6 @@ export default function AdminNewProductPage() {
           </button>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
           <Link
             href="/admin/products"
@@ -958,13 +1036,18 @@ export default function AdminNewProductPage() {
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isUploadingAnyImage}
             className="px-8 py-3.5 rounded-2xl bg-linear-to-r from-brand-deep via-brand-teal to-brand-green text-white font-black text-sm shadow-lg shadow-brand-deep/20 hover:opacity-95 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span>جاري الحفظ في قاعدة البيانات...</span>
+              </>
+            ) : isUploadingAnyImage ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>جاري رفع الصور إلى التخزين السحابي...</span>
               </>
             ) : (
               <>

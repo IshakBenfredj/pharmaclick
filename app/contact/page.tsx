@@ -67,7 +67,9 @@ export default function ContactPage() {
         message: "",
       });
     } catch (err: any) {
-      setErrorMessage(err.message || "فشل إرسال الرسالة، يرجى المحاولة لاحقاً.");
+      setErrorMessage(
+        err.message || "فشل إرسال الرسالة، يرجى المحاولة لاحقاً.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -78,7 +80,6 @@ export default function ContactPage() {
       <Header />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* مسار التنقل */}
         <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
           <Link href="/" className="hover:text-brand-deep transition-colors">
             {t("home")}
@@ -89,7 +90,6 @@ export default function ContactPage() {
           </span>
         </div>
 
-        {/* رأس الصفحة الترحيبي */}
         <div className="bg-linear-to-l from-brand-deep via-brand-teal to-brand-turquoise text-white p-6 sm:p-10 rounded-3xl mb-10 shadow-lg text-start relative overflow-hidden">
           <div className="max-w-2xl relative z-10 space-y-3">
             <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-brand-lime">
@@ -106,7 +106,6 @@ export default function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* العمود الأول: نموذج التواصل المباشر */}
           <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs text-start">
             <h2 className="text-xl font-black text-brand-deep mb-2">
               {t("contactFormTitle")}
@@ -252,9 +251,7 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* العمود الثاني: قنوات التواصل ومعلومات الخدمة */}
           <div className="lg:col-span-5 space-y-4 text-start">
-            {/* بطاقة واتساب السريعة */}
             <div className="bg-linear-to-br from-emerald-600 to-teal-700 text-white p-6 rounded-3xl shadow-md space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
                 <MessageCircle className="w-6 h-6 text-white" />
@@ -278,7 +275,6 @@ export default function ContactPage() {
               </a>
             </div>
 
-            {/* بطاقة الاتصال الهاتفي وأوقات العمل */}
             <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-5">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-teal-50 text-brand-teal flex items-center justify-center shrink-0">
@@ -289,7 +285,7 @@ export default function ContactPage() {
                     {t("contactPhoneTitle")}
                   </h4>
                   <a
-                    href="tel:0541790205"
+                    href="tel:0655383701"
                     dir="ltr"
                     className="text-base font-black text-brand-deep hover:text-brand-teal transition-colors block mt-0.5"
                   >

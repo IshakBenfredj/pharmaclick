@@ -17,7 +17,6 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Fetch active banners from MongoDB
   useEffect(() => {
     let isMounted = true;
     async function fetchBanners() {
@@ -68,9 +67,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Container with fixed ratio */}
       <div className="relative w-full min-h-95 sm:min-h-105 md:min-h-115 flex items-center">
-        {/* Background images with smooth cross-fade */}
         {banners.map((b, idx) => (
           <div
             key={b._id}
@@ -90,34 +87,28 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
                 className="w-full h-full object-cover object-center filter brightness-[0.4] sm:brightness-[0.45]"
               />
             </picture>
-            {/* Gradient Overlays */}
             <div className="absolute inset-0 bg-linear-to-r from-brand-deep/95 via-brand-deep/70 to-transparent" />
             <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-transparent to-transparent sm:hidden" />
           </div>
         ))}
 
-        {/* Content Box */}
         <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-12 py-10 w-full text-start">
           <div className="max-w-2xl animate-in fade-in duration-500">
-            {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 text-brand-lime text-xs font-bold px-3.5 py-1.5 rounded-full mb-4 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-brand-green animate-ping" />
               <span>{badgeText}</span>
             </div>
 
-            {/* Title */}
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white leading-tight mb-4 tracking-tight">
               {title}
             </h2>
 
-            {/* Subtitle */}
             {subtitle && (
               <p className="text-slate-200 text-sm sm:text-base leading-relaxed mb-6 font-medium">
                 {subtitle}
               </p>
             )}
 
-            {/* CTA Button */}
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={currentBanner.linkUrl}
@@ -134,7 +125,6 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
           </div>
         </div>
 
-        {/* Navigation Arrows */}
         {banners.length > 1 && (
           <>
             <button
@@ -156,7 +146,6 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
           </>
         )}
 
-        {/* Indicators Dots */}
         {banners.length > 1 && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/30 backdrop-blur-md py-1.5 px-3 rounded-full border border-white/10">
             {banners.map((_, i) => (

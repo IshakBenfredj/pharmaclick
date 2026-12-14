@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, Category, Brand } from "@/models";
+import { safeDecodeSlug } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,6 @@ export async function GET(req: NextRequest) {
           isOnlineVisible: { $ne: false },
         };
 
-        // 1. فلتر نص البحث (قوي وشامل للغات والماركات والتصنيفات)
         if (query) {
           const regex = new RegExp(query, "i");
           mongoQuery.$or = [
@@ -39,40 +39,69 @@ export async function GET(req: NextRequest) {
           ];
         }
 
-        // 2. فلتر التوفر
         if (onlyInStock) {
           mongoQuery.inStock = true;
           mongoQuery.stockQuantity = { $gt: 0 };
         }
 
-        // 3. فلتر السعر
         if (maxPrice > 0) {
           mongoQuery.price = { $lte: maxPrice };
         }
 
-        // 4. فلتر التصنيف
         if (category && category !== "all") {
+          const decodedCat = safeDecodeSlug(category);
+          const isCatId = category.match(/^[0-9a-fA-F]{24}$/);
+          const catConditions: any[] = [{ slug: decodedCat }, { slug: category }];
+          if (isCatId) catConditions.push({ _id: category });
+
           const catDoc = await Category.findOne({
-            $or: [{ slug: category }, { _id: category.match(/^[0-9a-fA-F]{24}$/) ? category : null }],
+            $or: catConditions,
           }).lean();
 
           if (catDoc) {
+            const directChilds = await Category.find({ parentCategory: catDoc._id }).lean();
+            const childIds = directChilds.map((c: any) => c._id);
+            const subSubChilds =
+              childIds.length > 0
+                ? await Category.find({ parentCategory: { $in: childIds } }).lean()
+                : [];
+            const allFamilyIds = [
+              catDoc._id,
+              ...childIds,
+              ...subSubChilds.map((c: any) => c._id),
+            ];
+            const allFamilySlugs = [
+              catDoc.slug,
+              ...directChilds.map((c: any) => c.slug),
+              ...subSubChilds.map((c: any) => c.slug),
+            ];
+
             mongoQuery.$and = mongoQuery.$and || [];
             mongoQuery.$and.push({
               $or: [
-                { category: catDoc._id },
-                { subCategory: catDoc._id },
-                { categorySlug: catDoc.slug },
-                { subCategorySlug: catDoc.slug },
+                { category: { $in: allFamilyIds } },
+                { subCategory: { $in: allFamilyIds } },
+                { subSubCategory: { $in: allFamilyIds } },
+                { categorySlug: { $in: allFamilySlugs } },
+                { subCategorySlug: { $in: allFamilySlugs } },
               ],
             });
           }
         }
 
-        // 5. فلتر العلامة التجارية
         if (brand && brand !== "all") {
+          const decodedBrand = safeDecodeSlug(brand);
+          const isBrandId = brand.match(/^[0-9a-fA-F]{24}$/);
+          const brandConditions: any[] = [
+            { slug: decodedBrand },
+            { slug: brand },
+            { name: decodedBrand },
+            { name: brand },
+          ];
+          if (isBrandId) brandConditions.push({ _id: brand });
+
           const brandDoc = await Brand.findOne({
-            $or: [{ slug: brand }, { _id: brand.match(/^[0-9a-fA-F]{24}$/) ? brand : null }, { name: brand }],
+            $or: brandConditions,
           }).lean();
 
           if (brandDoc) {
@@ -83,7 +112,6 @@ export async function GET(req: NextRequest) {
           }
         }
 
-        // 6. الترتيب
         let sortOptions: Record<string, 1 | -1> = { createdAt: -1 };
         if (sortBy === "price_asc") sortOptions = { price: 1 };
         if (sortBy === "price_desc") sortOptions = { price: -1 };
@@ -107,8 +135,8 @@ export async function GET(req: NextRequest) {
             slug: p.slug,
             brand:
               p.brand?.name ||
-              (typeof p.brand === "string" ? p.brand : "PharmaClick"),
-            brandId: p.brand?._id?.toString() || p.brand?.slug || "brand",
+              (typeof p.brand === "string" ? p.brand : ""),
+            brandId: p.brand?._id?.toString() || p.brand?.slug || "",
             price: p.price,
             originalPrice: p.originalPrice,
             discountPercentage: p.discountPercentage,

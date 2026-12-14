@@ -5,6 +5,7 @@ import { BrandDetailClient } from "@/components/brands/BrandDetailClient";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Brand, Product } from "@/models";
 import { MockBrand } from "@/lib/data/mockData";
+import { safeDecodeSlug } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ interface BrandDetailPageProps {
 
 export async function generateMetadata({ params }: BrandDetailPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   let brandName = "العلامة التجارية";
   let description =
     "تصفح مستحضرات العلامة التجارية المعتمدة في PharmaClick مع توصيل لـ 69 ولاية.";
@@ -21,8 +23,12 @@ export async function generateMetadata({ params }: BrandDetailPageProps) {
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
+      const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
+      const orConditions: any[] = [{ slug: decodedSlug }, { slug }];
+      if (isObjectId) orConditions.push({ _id: slug });
+
       const bDoc = await Brand.findOne({
-        $or: [{ slug }, { _id: slug.match(/^[0-9a-fA-F]{24}$/) ? slug : null }],
+        $or: orConditions,
         isActive: { $ne: false },
       }).lean();
 
@@ -31,7 +37,6 @@ export async function generateMetadata({ params }: BrandDetailPageProps) {
         if (bDoc.description) description = bDoc.description;
       }
     } catch {
-      // fallback
     }
   }
 
@@ -57,16 +62,20 @@ export default async function BrandDetailPage({
   params,
 }: BrandDetailPageProps) {
   const { slug } = await params;
+  const decodedSlug = safeDecodeSlug(slug);
   let brand: MockBrand | null = null;
   let products: any[] = [];
 
-  // 1. محاولة جلب الماركة ومنتجاتها من قاعدة بيانات MongoDB
   if (process.env.MONGODB_URI) {
     try {
       await connectToDatabase();
 
+      const isObjectId = slug.match(/^[0-9a-fA-F]{24}$/);
+      const orConditions: any[] = [{ slug: decodedSlug }, { slug }];
+      if (isObjectId) orConditions.push({ _id: slug });
+
       const bDoc: any = await Brand.findOne({
-        $or: [{ slug }, { _id: slug.match(/^[0-9a-fA-F]{24}$/) ? slug : null }],
+        $or: orConditions,
         isActive: { $ne: false },
       }).lean();
 

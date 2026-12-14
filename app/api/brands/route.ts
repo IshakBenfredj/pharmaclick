@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Brand, Product } from '@/models';
+import { deleteUnreferencedR2Images } from '@/lib/r2Cleanup';
+import { createSlug, safeDecodeSlug } from '@/lib/slug';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,12 +85,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanSlug =
-      (slug || name)
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-') || `brand-${Date.now()}`;
+    const cleanSlug = createSlug(slug || name, 'brand');
 
     await connectToDatabase();
 
@@ -140,15 +137,22 @@ export async function DELETE(req: NextRequest) {
 
     await connectToDatabase();
 
-    if (mongoose.Types.ObjectId.isValid(id)) {
-      await Brand.findByIdAndDelete(id);
-    } else {
-      await Brand.findOneAndDelete({ slug: id });
+    const decodedId = safeDecodeSlug(id);
+    const brandDoc = mongoose.Types.ObjectId.isValid(id)
+      ? await Brand.findById(id).lean()
+      : await Brand.findOne({ $or: [{ slug: id }, { slug: decodedId }] }).lean();
+
+    if (brandDoc) {
+      await Brand.findByIdAndDelete(brandDoc._id);
+
+      if (brandDoc.logoUrl) {
+        await deleteUnreferencedR2Images([brandDoc.logoUrl]);
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: 'تم حذف العلامة التجارية بنجاح من قاعدة البيانات',
+      message: 'تم حذف العلامة التجارية وشعارها بنجاح من قاعدة البيانات و R2',
     });
   } catch (error: any) {
     console.error('API /api/brands DELETE error:', error);
